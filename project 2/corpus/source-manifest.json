@@ -1,0 +1,65 @@
+{
+  "name": "Campus Policy and Student Governance Corpus",
+  "version": "1.0.0",
+  "author": "IS373 RAG Project — Lukas Presti",
+  "license": "Educational Synthetic Fixture",
+  "created_at": "2026-11-05",
+  "documents": [
+    {
+      "id": "DOC-001",
+      "title": "Campus Club Membership and Attendance Policy",
+      "filename": "DOC-001.txt",
+      "version": "v2.1",
+      "date": "2026-09-01",
+      "author": "Office of Student Affairs",
+      "permission": "Permitted synthetic teaching fixture",
+      "url": "https://campus.edu/policies/DOC-001",
+      "summary": "Rules governing active and associate student organization membership, attendance thresholds, dues caps, and financial aid waivers."
+    },
+    {
+      "id": "DOC-002",
+      "title": "Event Hosting and Facility Reservation Guidelines",
+      "filename": "DOC-002.txt",
+      "version": "v3.0",
+      "date": "2026-09-15",
+      "author": "Campus Operations Committee",
+      "permission": "Permitted synthetic teaching fixture",
+      "url": "https://campus.edu/policies/DOC-002",
+      "summary": "Advance notice requirements, reservation portal procedures, amplified sound limits, and campus dining catering rules."
+    },
+    {
+      "id": "DOC-003",
+      "title": "Student Code of Conduct and Anti-Harassment Standards",
+      "filename": "DOC-003.txt",
+      "version": "v4.2",
+      "date": "2026-08-20",
+      "author": "University Governance Council",
+      "permission": "Permitted synthetic teaching fixture",
+      "url": "https://campus.edu/policies/DOC-003",
+      "summary": "Zero-tolerance anti-harassment policy, reporting channels to Ombudsperson and Title IX Coordinator, and anti-retaliation protections."
+    },
+    {
+      "id": "DOC-004",
+      "title": "Committee Governance and Operational Policy Ownership",
+      "filename": "DOC-004.txt",
+      "version": "v1.4",
+      "date": "2026-10-01",
+      "author": "Executive Student Senate",
+      "permission": "Permitted synthetic teaching fixture",
+      "url": "https://campus.edu/policies/DOC-004",
+      "summary": "Standing committee structure, Operations Committee ownership over event policies, Budget Committee thresholds, and amendment voting majorities."
+    },
+    {
+      "id": "DOC-005",
+      "title": "Campus Directory, Emergency Resources, and Contact Roster",
+      "filename": "DOC-005.txt",
+      "version": "v2.0",
+      "date": "2026-09-10",
+      "author": "Dean of Students Office",
+      "permission": "Permitted synthetic teaching fixture",
+      "url": "https://campus.edu/policies/DOC-005",
+      "summary": "Official office locations, email addresses, phone extensions, and emergency contact procedures."
+    }
+  ]
+}
+

@@ -1,0 +1,21 @@
+{
+  "name": "is373-rag-policy-assistant",
+  "version": "1.0.0",
+  "description": "Deliverable 2 - Individual RAG Application and Technical Research for IS373",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "eval": "node -e \"const { RAGCore } = require('./src/rag-core'); console.log(JSON.stringify(new RAGCore().runBenchmark(), null, 2));\""
+  },
+  "keywords": [
+    "rag",
+    "retrieval-augmented-generation",
+    "vector-search",
+    "evaluation",
+    "is373"
+  ],
+  "author": "Lukas Presti",
+  "license": "ISC"
+}
+

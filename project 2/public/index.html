@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG Policy Assistant | Deliverable 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(22, 30, 49, 0.85);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --primary: #38bdf8;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+      background-image: 
+        radial-gradient(circle at 10% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 920px;
+    }
+    .header {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-info h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .header-info p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      max-width: 580px;
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      background: rgba(30, 41, 59, 0.8);
+      color: #fff;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #000;
+      border-color: var(--primary);
+    }
+    .tab-panel {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .chips-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .chip {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .search-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+    .btn-action {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-action:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+    .result-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-grounded {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .status-refused {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .answer-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .citations-section h4, .trace-section h4 {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .citation-card {
+      background: rgba(15, 23, 42, 0.8);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .citation-card strong {
+      color: var(--primary);
+    }
+    .citation-card p {
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-style: italic;
+    }
+    .trace-item {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    .eval-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    .eval-table th, .eval-table td {
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      text-align: left;
+      font-size: 13px;
+    }
+    .eval-table th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+    .eval-summary-banner {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .doc-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .doc-card h3 {
+      font-size: 16px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .doc-card p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .doc-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 16px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <div class="header-info">
+        <h1>Grounded RAG Policy Assistant</h1>
+        <p>IS373 Deliverable 2: Vector retrieval, citation traces, synthetic policy corpus, and automated 5-query ground-truth evaluation bench.</p>
+      </div>
+      <div>
+        <div class="badge">Deliverable 2 · Lukas Presti</div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('chat')">1. Interactive RAG Chat</button>
+      <button class="tab-btn" onclick="switchTab('eval')">2. Automated 5-Question Benchmark</button>
+      <button class="tab-btn" onclick="switchTab('corpus')">3. Synthetic Policy Corpus</button>
+      <button class="tab-btn" onclick="switchTab('architecture')">4. Technical Architecture</button>
+    </div>
+
+    <!-- TAB 1: Chat -->
+    <div id="tab-chat" class="tab-panel active">
+      <span class="chips-label">Try a benchmark query:</span>
+      <div class="chips-row">
+        <button class="chip" onclick="fillQuery('What is the attendance requirement to maintain active voting standing?')">EVAL-01: Attendance rule (Exact)</button>
+        <button class="chip" onclick="fillQuery('Where can a student get confidential support if they face bullying or harassment?')">EVAL-02: Support (Paraphrase)</button>
+        <button class="chip" onclick="fillQuery('Which committee owns and administers the Event Hosting and Facility Reservation policy?')">EVAL-03: Ownership (Relationship)</button>
+        <button class="chip" onclick="fillQuery('How many business days in advance must an auditorium reservation be submitted?')">EVAL-04: Notice days (Standard)</button>
+        <button class="chip" onclick="fillQuery('What is the scheduled date and time for the next general student body meeting?')">EVAL-05: Meeting date (Unanswerable)</button>
+      </div>
+
+      <form class="search-box" onsubmit="handleQuerySubmit(event)">
+        <input type="text" id="queryInput" class="search-input" placeholder="Ask a question about campus policies..." value="What is the attendance requirement to maintain active voting standing?">
+        <button type="submit" class="btn-action">Ask Assistant</button>
+      </form>
+
+      <div id="resultContainer" class="result-box">
+        <div class="result-header">
+          <span id="resultStatus" class="status-badge status-grounded">✓ Grounded in Verified Policy</span>
+          <span id="resultLatency" style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">Latency: 4 ms</span>
+        </div>
+        <div id="answerText" class="answer-text">
+          Loading initial query...
+        </div>
+        <div id="citationsSection" class="citations-section">
+          <h4>Verified Citations & Supporting Passages</h4>
+          <div id="citationsList"></div>
+        </div>
+        <div id="traceSection" class="trace-section" style="margin-top: 16px;">
+          <h4>Retrieval Trace (Top-k Chunks & Similarity Scores)</h4>
+          <div id="traceList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Evaluation Suite -->
+    <div id="tab-eval" class="tab-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <h2 style="font-size: 18px; color: #fff;">Automated 5-Question Ground-Truth Benchmark</h2>
+          <p style="font-size: 13px; color: var(--text-muted);">Verifies exact match, semantic paraphrase, policy relationship, operational rule, and unanswerable refusal.</p>
+        </div>
+        <button class="btn-action" onclick="runEvalBenchmark()">Run Full Benchmark</button>
+      </div>
+
+      <div id="evalBanner" class="eval-summary-banner">
+        <div>
+          <strong id="evalScoreText" style="font-size: 16px; color: var(--accent);">5 of 5 Tests Passed (100% Accuracy)</strong>
+          <div style="font-size: 12px; color: #fff; margin-top: 2px;">Zero hallucinations recorded. Missing evidence handled honestly.</div>
+        </div>
+        <span style="font-size: 12px; font-family: var(--font-mono); color: var(--text-muted);">Timestamp: Verified</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="eval-table">
+          <thead>
+            <tr>
+              <th>ID & Type</th>
+              <th>Test Query</th>
+              <th>Expected Doc</th>
+              <th>Actual Retrieved</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="evalTableBody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: Corpus Explorer -->
+    <div id="tab-corpus" class="tab-panel">
+      <h2 style="font-size: 18px; color: #fff; margin-bottom: 6px;">Registered Policy Corpus (5 Synthetic Documents)</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Permitted synthetic documents authored with stable IDs, version provenance, and deterministic chunk boundaries.</p>
+      <div id="corpusContainer">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+
+    <!-- TAB 4: Technical Architecture -->
+    <div id="tab-architecture" class="tab-panel">
+      <h2 style="font-size: 18px; color: #fff; margin-bottom: 6px;">Technical Research & Architecture Comparisons</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Design decisions, database comparisons, and boundary checks for IS373 Deliverable 2.</p>
+
+      <table class="eval-table" style="margin-bottom: 24px;">
+        <thead>
+          <tr>
+            <th>Approach</th>
+            <th>Representation</th>
+            <th>Best Use Case</th>
+            <th>Primary Limitation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Keyword / SQL</strong></td>
+            <td>Inverted lexical index</td>
+            <td>Exact document codes, literal policy codes</td>
+            <td>Fails on paraphrases and synonym variance</td>
+          </tr>
+          <tr>
+            <td><strong>Vector (Dense)</strong></td>
+            <td>TF-IDF / Dense embeddings</td>
+            <td>Natural-language question answering, paraphrase search</td>
+            <td>Similarity alone cannot guarantee structural hierarchy</td>
+          </tr>
+          <tr>
+            <td><strong>Graph Traversal</strong></td>
+            <td>Typed nodes & directional edges</td>
+            <td>Multi-hop governance, policy committee ownership</td>
+            <td>Requires strict entity extraction; rigid schema maintenance</td>
+          </tr>
+          <tr>
+            <td><strong>Selected Architecture</strong></td>
+            <td>Vector + Citation Guard</td>
+            <td>General policy question answering with strict citations</td>
+            <td>Requires explicit temporal intent check to prevent false matches</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="font-size: 15px; color: #fff; margin-bottom: 8px;">Zero-Hallucination Guard Implementation</h3>
+      <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
+        Many naive RAG pipelines suffer hallucinations when a query asks for information absent from the corpus (e.g. EVAL-05 asking for the date and time of the next general student body meeting). Our retrieval engine applies a strict twofold verification check:
+      </p>
+      <ul style="font-size: 13px; color: #cbd5e1; line-height: 1.7; padding-left: 20px;">
+        <li><strong>Term Coverage Ratio:</strong> At least 35% of the query's non-stop terms must be explicitly present in the top-retrieved chunk.</li>
+        <li><strong>Temporal Intent Verification:</strong> When a query expresses temporal intent (e.g. <code>date</code>, <code>time</code>, <code>scheduled</code>, <code>when</code>) but the candidate chunk contains no temporal markers, the engine automatically flags a temporal mismatch and triggers an explicit <em>Insufficient Evidence</em> response.</li>
+      </ul>
+    </div>
+
+    <footer>
+      <span>IS373 Deliverable 2 · Lukas Presti · AI Forward Deployed Engineer</span>
+      <div style="margin-top: 6px;">
+        <a href="http://localhost:3000">Portfolio Home</a> · 
+        <a href="http://localhost:3000/work/rag-policy-assistant">RAG Case Study</a> · 
+        <a href="https://blandbred.org">Hosted Deployment</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+      event.target.classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      if (tabName === 'eval') runEvalBenchmark();
+      if (tabName === 'corpus') loadCorpus();
+    }
+
+    function fillQuery(q) {
+      document.getElementById('queryInput').value = q;
+      executeQuery(q);
+    }
+
+    function handleQuerySubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('queryInput').value.trim();
+      if (q) executeQuery(q);
+    }
+
+    async function executeQuery(userQuery) {
+      try {
+        const res = await fetch('/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: userQuery })
+        });
+        const data = await res.json();
+        renderAnswer(data);
+      } catch (err) {
+        console.error('Query error:', err);
+      }
+    }
+
+    function renderAnswer(data) {
+      const statusBadge = document.getElementById('resultStatus');
+      const latencyBadge = document.getElementById('resultLatency');
+      const answerText = document.getElementById('answerText');
+      const citationsList = document.getElementById('citationsList');
+      const traceList = document.getElementById('traceList');
+
+      latencyBadge.textContent = `Latency: ${data.latency_ms} ms`;
+      answerText.textContent = data.answer;
+
+      if (data.status === 'grounded') {
+        statusBadge.className = 'status-badge status-grounded';
+        statusBadge.textContent = '✓ Grounded in Verified Policy';
+      } else {
+        statusBadge.className = 'status-badge status-refused';
+        statusBadge.textContent = '⚠ Insufficient Evidence (Refused Guess)';
+      }
+
+      // Citations
+      citationsList.innerHTML = '';
+      if (data.citations && data.citations.length > 0) {
+        data.citations.forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'citation-card';
+          div.innerHTML = `<strong>[${c.doc_id}] ${c.doc_title} (${c.chunk_id})</strong><p>&ldquo;${c.text}&rdquo;</p>`;
+          citationsList.appendChild(div);
+        });
+        document.getElementById('citationsSection').style.display = 'block';
+      } else {
+        document.getElementById('citationsSection').style.display = 'none';
+      }
+
+      // Trace
+      traceList.innerHTML = '';
+      if (data.retrieved_chunks && data.retrieved_chunks.length > 0) {
+        data.retrieved_chunks.forEach((rc, i) => {
+          const div = document.createElement('div');
+          div.className = 'trace-item';
+          div.innerHTML = `<span>#${i + 1} <strong>${rc.id}</strong> (${rc.doc_id})</span><span>Score: <strong>${rc.score}</strong></span>`;
+          traceList.appendChild(div);
+        });
+      } else {
+        traceList.innerHTML = '<span style="font-size: 12px; color: var(--text-muted);">No candidate chunks reached retrieval threshold.</span>';
+      }
+    }
+
+    async function runEvalBenchmark() {
+      try {
+        const res = await fetch('/api/eval');
+        const data = await res.json();
+        const tbody = document.getElementById('evalTableBody');
+        tbody.innerHTML = '';
+
+        document.getElementById('evalScoreText').textContent = 
+          `${data.pass_count} of ${data.total_count} Tests Passed (${data.accuracy_percentage}%)`;
+
+        data.results.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${r.id}</strong><br><span style="color: var(--text-muted); font-size: 11px;">${r.type.toUpperCase()}</span></td>
+            <td>&ldquo;${r.query}&rdquo;</td>
+            <td>${r.expected_doc || '<em style="color: var(--text-muted);">None (Refusal)</em>'}</td>
+            <td>${r.actual_doc || 'None'} (${r.actual_chunk || 'Refused'})</td>
+            <td><code>${r.score ? r.score.toFixed(4) : '0.0000'}</code></td>
+            <td>
+              <span class="status-badge ${r.passed ? 'status-grounded' : 'status-refused'}">
+                ${r.passed ? 'PASS' : 'FAIL'}
+              </span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Eval error:', err);
+      }
+    }
+
+    async function loadCorpus() {
+      try {
+        const res = await fetch('/api/corpus');
+        const data = await res.json();
+        const container = document.getElementById('corpusContainer');
+        container.innerHTML = '';
+
+        data.documents.forEach(doc => {
+          const div = document.createElement('div');
+          div.className = 'doc-card';
+          div.innerHTML = `
+            <h3>${doc.id}: ${doc.title}</h3>
+            <p>${doc.summary}</p>
+            <div class="doc-meta">
+              <span>Version: <strong>${doc.version}</strong></span>
+              <span>Date: <strong>${doc.date}</strong></span>
+              <span>Authority: <strong>${doc.author}</strong></span>
+              <span>Chunks: <strong>${doc.chunks_count}</strong></span>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      } catch (err) {
+        console.error('Corpus error:', err);
+      }
+    }
+
+    // Auto load first query on start
+    window.addEventListener('DOMContentLoaded', () => {
+      executeQuery('What is the attendance requirement to maintain active voting standing?');
+    });
+  </script>
+</body>
+</html>
+

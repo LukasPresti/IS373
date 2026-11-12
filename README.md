@@ -22,12 +22,16 @@ Your first project in Content Management Systems is to begin building a personal
 
 ## What is already here?
 
-The application includes a homepage, About page, sample case-study pages, four themes (Brutalist, Base, Swiss, Punk), and a theme studio. Its field guide covers Cialdini, illustrated design history, and brand archetypes. The archetype planner can download a working brief. Sample projects are teaching examples, not finished student work.
+The application includes a homepage, About page, sample case-study pages, an interactive RAG Policy Assistant (`/rag`), four themes (Brutalist, Base, Swiss, Punk), and a theme studio. Its field guide covers Cialdini, illustrated design history, and brand archetypes. The archetype planner can download a working brief. Sample projects are teaching examples, not finished student work.
 
-After starting the app, explore `/work`, `/about`, `/studio`, and `/learn`. Supplementary course guidance lives in the Markdown documents linked here, so you can read it before the app is running.
+After starting the app, explore `/work`, `/rag`, `/about`, `/studio`, and `/learn`. Supplementary course guidance lives in the Markdown documents linked here, so you can read it before the app is running.
 
-## Reference and next steps
+## Course Deliverables & Reference
 
+- [Deliverable 1: Career research & portfolio plan](docs/career-research.md) — Employer research, role comparison, and portfolio design record.
+- [Deliverable 2: Individual RAG application & technical research](docs/rag-technical-research.md) — Grounded policy assistant, 5-question evaluation suite, and vector retrieval architecture.
+- [Deliverable 3: Shared group content system & problem research](docs/group-system-research.md) — Educational publishing pipeline, CI/CD automation, and Traefik deployment on blandbred.org.
+- [Student discovery brief](docs/my-discovery-brief.md) — Lukas Presti's completed discovery brief.
 - [Student discovery brief template](docs/discovery-brief-template.md) — copy and complete in your own words.
 - [Project map and agent handoff](docs/project-map.md) — where to edit and how another agent can understand your work.
 - [Development reference](docs/development.md) — checks, local Node workflow, and production Docker commands.

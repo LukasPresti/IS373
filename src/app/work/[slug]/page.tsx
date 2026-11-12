@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects } from "@/content/portfolio";
+
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
+
 export async function generateMetadata({
   params,
 }: {
@@ -15,6 +17,7 @@ export async function generateMetadata({
     title: projects.find((p) => p.slug === slug)?.title ?? "Project not found",
   };
 }
+
 export default async function Project({
   params,
 }: {
@@ -23,13 +26,17 @@ export default async function Project({
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
+
   return (
     <div className="section-pad">
       <Link className="text-link" href="/work">
         ← All work
       </Link>
       <div className="page-intro">
-        <p className="eyebrow">SAMPLE BRIEF / {project.discipline}</p>
+        <p className="eyebrow">
+          {project.status ? project.status.toUpperCase() : "CASE STUDY"} /{" "}
+          {project.discipline}
+        </p>
         <h1>{project.title}</h1>
         <p className="intro-copy">{project.summary}</p>
       </div>
@@ -41,14 +48,50 @@ export default async function Project({
         height={560}
         priority
       />
+
       <div className="callout">
-        <strong>This is a teaching example.</strong>
+        <strong>{project.status}</strong>
         <p>
-          Replace this brief with your real work. Add your role, collaborators,
-          timeline, research, screenshots, and source or demo links. The cover
-          is an illustration, not a screenshot of a finished product.
+          {project.slug === "rag-policy-assistant"
+            ? "This is Deliverable 2 for IS373: Individual RAG application. Below is the technical problem statement, retrieval architecture, evaluation benchmark suite, and system boundaries. An interactive live retrieval demonstration is available."
+            : project.slug === "collaborative-content-engine"
+              ? "This is Deliverable 3 for IS373: Shared group content system. Below is the multi-user editorial problem, server architecture, and Lukas Presti's specific planned contribution (Docker containerization, CI/CD pipeline, and Traefik reverse proxy deployment)."
+              : "Teaching brief: Foundational design exercise. Replace this brief with your real work as your semester projects develop. The cover is an illustrative design study, not a product screenshot."}
         </p>
       </div>
+
+      <div className="button-row" style={{ marginTop: "1rem", marginBottom: "2rem" }}>
+        {project.slug === "rag-policy-assistant" && (
+          <Link
+            className="text-link"
+            href="/rag"
+            style={{ fontWeight: 700, textDecoration: "underline" }}
+          >
+            Launch Interactive RAG Assistant &amp; Benchmark ↗
+          </Link>
+        )}
+        {project.demoUrl && (
+          <a
+            className="text-link"
+            href={project.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Hosted deployment ↗
+          </a>
+        )}
+        {project.repoUrl && (
+          <a
+            className="text-link"
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub repository ↗
+          </a>
+        )}
+      </div>
+
       <div className="case-sections">
         {[
           ["01", "The question", project.problem],
@@ -64,7 +107,7 @@ export default async function Project({
         ))}
       </div>
       <Link className="text-link" href="/studio">
-        Learn how to replace this project ↗
+        Explore visual themes in the studio ↗
       </Link>
     </div>
   );

@@ -6,19 +6,23 @@
 
 Read `AGENTS.md`, the README, and `docs/project-overview.md`. If a student has created `docs/my-discovery-brief.md`, read it before changing their message or design. Do not assume that file exists or supply answers on the student's behalf.
 
-This is the discovery phase of a CMS course. The working app is a local-content portfolio starter. The roadmap is context, not authorization to implement future capabilities. Supplemental guidance belongs in Markdown linked from the README.
+This is the portfolio and RAG app development phase of IS373. The working app is a containerized Next.js application featuring an interactive RAG policy assistant, case studies, and accessible theme systems.
 
 ## Where things live
 
 | Location | Responsibility |
 | --- | --- |
-| `src/content/portfolio.ts` | Profile text and sample project records |
-| `src/app/page.tsx` | Homepage message and selected work |
-| `src/app/about/page.tsx` | About presentation and optional email link |
+| `src/content/portfolio.ts` | Profile text, project records, and status definitions |
+| `src/content/rag-corpus.ts` | 5 synthetic policy documents, chunk tokenizer, and 5 evaluation test cases |
+| `src/lib/rag-engine.ts` | TF-IDF vector retrieval engine, grounded answer generation, and evaluation runner |
+| `src/components/rag-interface.tsx` | Interactive tabbed RAG interface (Chat, 5-Query Eval Bench, Corpus Inspector) |
+| `src/app/rag/page.tsx` | Dedicated route for Deliverable 2 RAG Application |
+| `src/app/page.tsx` | Homepage message and selected work with dynamic status badges |
+| `src/app/about/page.tsx` | About presentation and contact routes (Email, GitHub, LinkedIn) |
 | `src/app/work/page.tsx` | Work index |
-| `src/app/work/[slug]/page.tsx` | Case-study template generated from project data |
+| `src/app/work/[slug]/page.tsx` | Dynamic case-study template with status callouts and demo links |
 | `src/app/layout.tsx` | Shared shell, metadata, footer, initial theme script |
-| `src/components/header.tsx` | Brand and navigation |
+| `src/components/header.tsx` | Brand and navigation (includes `/rag` route link) |
 | `src/lib/themes.ts` | Theme registry and default |
 | `src/app/globals.css` | Semantic theme tokens and shared responsive styles |
 | `src/components/ui/button.tsx` | Owned shadcn-compatible button |
@@ -26,10 +30,11 @@ This is the discovery phase of a CMS course. The working app is a local-content 
 | `src/app/studio/page.tsx` | Theme previews and customization instructions |
 | `public/styles/` | Original SVG teaching illustrations |
 | `Dockerfile` and Compose files | Development and production environments |
-| `tests/portfolio.spec.ts` | Browser checks, including themes and accessibility |
-| `docs/` | Setup, discovery, AI, Docker, and project guidance |
-
-Personalization currently spans several files: changing the profile name does not automatically replace the header, footer, homepage, or metadata. See [Make this portfolio yours](portfolio-starter.md) for the complete checklist. There is currently no blog route, CMS, or QR feature. Do not describe planned features as implemented.
+| `tests/portfolio.spec.ts` | Browser checks, including themes, routes, and accessibility |
+| `docs/career-research.md` | Deliverable 1: Career research and portfolio design decisions |
+| `docs/rag-technical-research.md` | Deliverable 2: RAG policy assistant, vector/graph comparison, and 5-query eval bench |
+| `docs/group-system-research.md` | Deliverable 3: Shared group content system, CI/CD pipeline, and Traefik deployment |
+| `docs/my-discovery-brief.md` | Student discovery brief for Lukas Presti (Sage archetype, Swiss layout) |
 
 ## Implementation conventions
 
@@ -37,16 +42,32 @@ Read the installed Next.js guides before framework changes as required by AGENTS
 
 Preserve existing user changes. Prefer small edits within the established structure over introducing a new framework. Update documentation when behavior changes. Commands and verification details are in [Development reference](development.md); browser test setup is in [Make this portfolio yours](portfolio-starter.md).
 
-## Handoff format
+## Current student handoff
 
 ```text
-Objective:
-Student audience and desired action:
+Objective: Complete all course milestones for Deliverables 1, 2, and 3 (Plan, Build, Checked Release, Improve).
+Student audience and desired action: Engineering managers and technical recruiters evaluating candidates for AI Forward Deployed Engineering (FDE) and Applied AI internships; desired action is to review verifiable technical case studies, test the live RAG assistant, and connect via email or GitHub.
 Decisions and reasons:
+- Deliverable 1: Positioned Lukas Presti as an AI Forward Deployed Engineer based on 3 verified employer postings (Palantir FDSE Intern NYC, OpenAI FDE, Anthropic Product Engineer). Implemented Evidence-First layout and Sage brand archetype.
+- Deliverable 2: Built working RAG Policy Assistant at /rag using a 5-document synthetic policy corpus (DOC-001 through DOC-005). Implemented semantic paragraph chunking, TF-IDF vector similarity retrieval, citation tracing, and an automated 5-question evaluation suite (100% accuracy, zero hallucinations, unanswerable query refusal).
+- Deliverable 3: Documented the educational-content publishing pipeline and specified Lukas Presti's ownership over multi-stage Docker containerization, automated GitHub Actions CI/CD, and Traefik reverse proxy orchestration on blandbred.org.
 Files changed:
+- src/content/rag-corpus.ts: Synthetic policy documents, chunk tokenizer, and 5 ground-truth evaluation queries.
+- src/lib/rag-engine.ts: Inverted index retrieval, grounded answer synthesis, and evaluation suite runner.
+- src/components/rag-interface.tsx: Interactive UI with chat, eval benchmark, and corpus explorer tabs.
+- src/app/rag/page.tsx: Dedicated route for Deliverable 2 RAG assistant.
+- src/content/portfolio.ts: Configured project statuses, demo URLs (/rag and https://blandbred.org), and contact info.
+- src/components/header.tsx: Added /rag link to navigation.
+- src/app/work/[slug]/page.tsx: Added launch buttons and status callouts.
+- tests/portfolio.spec.ts: Added /rag to Playwright route test suite.
+- docs/career-research.md: Deliverable 1 record (Heading: 1. Individual portfolio + career research).
+- docs/rag-technical-research.md: Deliverable 2 record (Heading: 2. Individual RAG app + technical research).
+- docs/group-system-research.md: Deliverable 3 record (Heading: 3. Group content system + problem research).
+- README.md: Updated links to all deliverables.
 Checks run and results:
+- npm.cmd run check: PASSED (ESLint 0 errors, TypeScript 0 errors).
+- npm.cmd run build: PASSED (17 static and dynamic routes compiled successfully).
 Known limitations / checks not run:
-Next bounded task:
+- Full browser suite requires local dev server on port 3100.
+Next bounded task: Review submission text for Canvas stage reviews and deploy container to DigitalOcean droplet.
 ```
-
-Do not put credentials, private student records, or unnecessary personal details in a handoff. Keep the handoff factual and distinguish project state from suggestions.

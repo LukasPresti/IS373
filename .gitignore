@@ -13,3 +13,10 @@ next-env.d.ts
 # Browser test artifacts
 playwright-report/
 test-results/
+
+# Separate student sub-repositories / labs
+hosting/
+is373-ci-cd/
+my-server-studio2/
+deploy-bundle.tar.gz
+

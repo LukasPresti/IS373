@@ -1,0 +1,21 @@
+services:
+  rag-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: is373-rag-app
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+    ports:
+      - "3002:3002"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - hosting-web
+
+networks:
+  hosting-web:
+    external: true
+

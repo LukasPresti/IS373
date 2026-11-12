@@ -2,35 +2,36 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { projects } from "@/content/portfolio";
+
 export default function Home() {
   return (
     <>
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">
-            <span className="status-dot" /> YOUR PORTFOLIO STARTS HERE / 001
+            <span className="status-dot" /> AI FORWARD DEPLOYED ENGINEERING / 001
           </p>
           <h1>
-            BUILD
+            ENGINEERING
             <br />
-            SOMETHING
+            THE
             <span className="hero-last">
-              YOURS<span className="accent-dot">.</span>
+              FUTURE<span className="accent-dot">.</span>
             </span>
           </h1>
           <p>
-            A little structure. A lot of possibility.
-            <br />A starting point for your work, your ideas, your point of
-            view.
+            Bridging complex AI capabilities and enterprise workflows through
+            grounded retrieval architectures, automated CI/CD, and containerized
+            systems.
           </p>
           <div className="button-row">
             <Button asChild>
-              <Link href="/studio">
-                Make it yours <span aria-hidden="true">↗</span>
+              <Link href="/work">
+                View featured work <span aria-hidden="true">↗</span>
               </Link>
             </Button>
-            <Link className="text-link" href="/work">
-              Explore the sample work ↗
+            <Link className="text-link" href="/about">
+              About Lukas Presti ↗
             </Link>
           </div>
         </div>
@@ -57,10 +58,10 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <p className="eyebrow">01 / THE WORK</p>
-            <h2>Start with a question.</h2>
+            <h2>Start with a question. Back it with evidence.</h2>
           </div>
           <Link className="text-link" href="/work">
-            All sample projects ↗
+            All projects & case studies ↗
           </Link>
         </div>
         <div className="project-grid">
@@ -79,7 +80,10 @@ export default function Home() {
                 />
               </div>
               <div className="project-meta">
-                <span>0{i + 1} / SAMPLE PROJECT</span>
+                <span>
+                  0{i + 1} /{" "}
+                  {project.status ? project.status.toUpperCase() : "PROJECT"}
+                </span>
                 <span aria-hidden="true">↗</span>
               </div>
               <h3>{project.title}</h3>

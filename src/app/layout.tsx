@@ -4,7 +4,7 @@ import { Header } from "@/components/header";
 import { defaultTheme, themes, themeStorageKey } from "@/lib/themes";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: { default: "IS373 — Build something yours.", template: "%s — IS373" },
+  title: { default: "Lukas — Build something yours.", template: "%s — Lukas" },
   description:
     "A student portfolio starter and field guide to design, persuasion, and brand identity.",
 };
@@ -28,7 +28,7 @@ export default function RootLayout({
           </main>
           <footer className="site-footer">
             <Link href="/" className="footer-mark">
-              IS373 / FALL 2026
+              PRESTI / PORTFOLIO
             </Link>
             <span>A foundation. Your point of view.</span>
             <Link href="/studio">Build your version ↗</Link>

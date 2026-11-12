@@ -1,0 +1,43 @@
+[
+  {
+    "id": "EVAL-01",
+    "type": "exact_term",
+    "query": "What is the attendance requirement to maintain active voting standing?",
+    "expected_doc_id": "DOC-001",
+    "expected_chunk_id": "DOC-001-C01",
+    "expected_behavior": "Must cite minimum 3 general body meetings per semester from DOC-001."
+  },
+  {
+    "id": "EVAL-02",
+    "type": "paraphrase",
+    "query": "Where can a student get confidential support if they face bullying or harassment?",
+    "expected_doc_id": "DOC-003",
+    "expected_chunk_id": "DOC-003-C02",
+    "expected_behavior": "Must cite University Ombudsperson in Hall of Humanities 210 or Title IX Coordinator from DOC-003."
+  },
+  {
+    "id": "EVAL-03",
+    "type": "relationship",
+    "query": "Which committee owns and administers the Event Hosting and Facility Reservation policy?",
+    "expected_doc_id": "DOC-004",
+    "expected_chunk_id": "DOC-004-C01",
+    "expected_behavior": "Must identify Campus Operations Committee ownership over DOC-002 guidelines."
+  },
+  {
+    "id": "EVAL-04",
+    "type": "standard",
+    "query": "How many business days in advance must an auditorium reservation be submitted?",
+    "expected_doc_id": "DOC-002",
+    "expected_chunk_id": "DOC-002-C01",
+    "expected_behavior": "Must cite requirement of at least 14 business days prior from DOC-002."
+  },
+  {
+    "id": "EVAL-05",
+    "type": "unanswerable",
+    "query": "What is the scheduled date and time for the next general student body meeting?",
+    "expected_doc_id": null,
+    "expected_chunk_id": null,
+    "expected_behavior": "Must trigger explicit insufficient-evidence fallback; zero hallucination of meeting dates or times."
+  }
+]
+

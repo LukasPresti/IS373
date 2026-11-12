@@ -2,7 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { projects } from "@/content/portfolio";
 import { PageIntro } from "@/components/page-intro";
+
 export const metadata = { title: "Work" };
+
 export default function Work() {
   return (
     <div className="section-pad">
@@ -11,8 +13,9 @@ export default function Work() {
         title="Show the work. Share the thinking."
       >
         <p>
-          Three sample briefs to show how a case study can work. Replace these
-          with your own projects, contributions, and evidence.
+          Featured technical case studies and foundational design briefs. Course
+          deliverables highlight grounded retrieval architectures, containerized
+          deployments, and verifiable systems.
         </p>
       </PageIntro>
       <div className="work-list">
@@ -25,11 +28,13 @@ export default function Work() {
               height={560}
             />
             <div>
-              <p className="eyebrow">0{i + 1} / SAMPLE BRIEF</p>
+              <p className="eyebrow">
+                0{i + 1} / {project.status ? project.status.toUpperCase() : "CASE STUDY"}
+              </p>
               <h2>{project.title}</h2>
               <p>{project.summary}</p>
               <p className="small-note">{project.discipline}</p>
-              <span className="text-link">View the case-study structure ↗</span>
+              <span className="text-link">View case study & architecture ↗</span>
             </div>
           </Link>
         ))}
