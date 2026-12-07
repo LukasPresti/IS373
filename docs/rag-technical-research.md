@@ -221,7 +221,7 @@ All source URLs below were verified reachable on 2026-12-07.
 
 ### Peer Review (2026-12-07)
 
-**Reviewer:** Classmate peer review (executed via a peer's Claude AI model using the 7 tasks in the [peer review kit](peer-review-kit.md) as a first-time visitor on `https://blandbred.org`), December 7, 2026. Tracked and resolved in [Issue #1](https://github.com/LukasPresti/IS373/issues/1).
+**Reviewer:** **Tizz** (classmate, executing the 7 tasks in the [peer review kit](peer-review-kit.md) via Tizz's Claude AI model as a first-time visitor on `https://blandbred.org`), December 7, 2026. Tracked and resolved in [Issue #1](https://github.com/LukasPresti/IS373/issues/1).
 
 | Task | What the reviewer did | Observed on `https://blandbred.org` |
 | :--- | :--- | :--- |
@@ -279,6 +279,6 @@ Also fixed: refusals are now labeled "Response" instead of "Grounded Answer", an
 | 2026-12-07 | Added technical sources, user stories, keyboard/phone/privacy checks, measure and tool, status labels. | Required by the checkpoint and not yet in the record. |
 | 2026-12-07 | Observed: "Who handles room bookings?" is refused because "bookings" never appears in DOC-002 ("reservation" does). | A real paraphrase limit of keyword retrieval. |
 | 2026-12-07 | Pushed to `github.com/LukasPresti/IS373`; redeployed blandbred.org (commit `6195a1f`); hosted retest passed; deploy steps written down. | Make the fix live and the source link work. |
-| 2026-12-07 | Peer review (conducted via peer's Claude AI model) on the hosted site; retrieval changed (stemming, filler words, 2 synonyms, cutoff 0.10, coverage 50%, same-document follow-up quote); retested locally 15/15; added everyday-wording tests. | Peer review found 3 of 4 everyday questions wrongly refused ([Issue #1](https://github.com/LukasPresti/IS373/issues/1)). |
+| 2026-12-07 | Peer review by classmate **Tizz** (via Tizz's Claude AI model) on the hosted site; retrieval changed (stemming, filler words, 2 synonyms, cutoff 0.10, coverage 50%, same-document follow-up quote); retested locally 15/15; added everyday-wording tests. | Peer review found 3 of 4 everyday questions wrongly refused ([Issue #1](https://github.com/LukasPresti/IS373/issues/1)). |
 | 2026-12-07 | Added server-side `node:sqlite` persistence (`src/lib/rag-sqlite-store.ts`), `/api/rag/*` Route Handlers, `403` admin guard on `POST /api/rag/import`, 30/min query rate limit, inline flow sketch & chunk JSON, Prettier CI fix, and GitHub [Issue #1](https://github.com/LukasPresti/IS373/issues/1). | Persist corpus/vectors on server, enforce import permissions, turn GitHub Actions CI green, and link peer review resolution. |
 

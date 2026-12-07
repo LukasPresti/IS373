@@ -232,7 +232,7 @@ All checks executed locally using Node.js and verified clean:
 
 ## 4. Real Peer Review Protocol
 
-*Status: **Completed on 2026-12-07** using the [peer review kit](peer-review-kit.md), where a classmate ran their AI model against `https://blandbred.org` as a first-time visitor (tracked, fixed, and retested in [Issue #1](https://github.com/LukasPresti/IS373/issues/1)).*
+*Status: **Completed on 2026-12-07** using the [peer review kit](peer-review-kit.md), where classmate **Tizz** ran their Claude AI model against `https://blandbred.org` as a first-time visitor (tracked, fixed, and retested in [Issue #1](https://github.com/LukasPresti/IS373/issues/1)).*
 
 ### Walkthrough Tasks Assigned to Peer
 Give the peer reviewer the following three tasks without coaching or prompting:
@@ -244,7 +244,7 @@ Give the peer reviewer the following three tasks without coaching or prompting:
 
 | Observation Field | Record |
 | :--- | :--- |
-| **Reviewer & Date** | Classmate peer review (executed via peer's Claude AI model using `docs/peer-review-kit.md`), December 7, 2026, on `https://blandbred.org`. |
+| **Reviewer & Date** | **Tizz** (classmate, via Tizz's Claude AI model using `docs/peer-review-kit.md`), December 7, 2026, on `https://blandbred.org`. |
 | **Task 1 Observation** | Role identified immediately from the homepage's first line, "AI Forward Deployed Engineering". The browser tab title, though, still read the starter text "Lukas — Build something yours." |
 | **Task 2 Observation** | Opened the Grounded RAG Policy Assistant case study and its live demo; the evaluation tab shows "5 of 5 Tests Passed". |
 | **Task 3 Observation** | Demo link (`/rag`) works. The "GitHub repository" link goes to `github.com/LukasPresti/IS373`, which was an **empty repository** at review time, so the source couldn't be inspected. |

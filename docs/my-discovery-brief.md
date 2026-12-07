@@ -51,7 +51,7 @@
   1. Identify my target career role within 15 seconds of viewing the homepage.
   2. Find the primary technical evidence supporting my ability to build AI applications.
   3. Locate the live demo or source code repository for a featured project.
-- What they actually said or did: Peer review on 2026-12-07 (run by a classmate's Claude AI model using `docs/peer-review-kit.md`) identified the starter browser `<title>` text, unpushed GitHub source link, and 3 of 4 everyday-wording refusals on `/rag` (tracked in [Issue #1](https://github.com/LukasPresti/IS373/issues/1) and [career-research.md](career-research.md#4-real-peer-review-protocol)).
+- What they actually said or did: Peer review on 2026-12-07 by classmate **Tizz** (via Tizz's Claude AI model using `docs/peer-review-kit.md`) identified the starter browser `<title>` text, unpushed GitHub source link, and 3 of 4 everyday-wording refusals on `/rag` (tracked in [Issue #1](https://github.com/LukasPresti/IS373/issues/1) and [career-research.md](career-research.md#4-real-peer-review-protocol)).
 - One change I will make: Updated site metadata titles to `"Lukas Presti — AI Forward Deployed Engineering Portfolio"`, pushed the repository to `github.com/LukasPresti/IS373`, and added stemming, synonym mapping, and server-side SQLite persistence on `/rag` (verified live on 2026-12-07).
 - What remains uncertain: Whether technical recruiters prefer seeing retrieval chunking diagrams directly on the case study card or on a dedicated deep-dive page.
 
