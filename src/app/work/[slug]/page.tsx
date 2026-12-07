@@ -52,11 +52,13 @@ export default async function Project({
       <div className="callout">
         <strong>{project.status}</strong>
         <p>
-          {project.slug === "rag-policy-assistant"
-            ? "This is Deliverable 2 for IS373: Individual RAG application. Below is the technical problem statement, SQLite-backed retrieval architecture, evaluation benchmark suite, and system boundaries. An interactive live retrieval demonstration is available at /rag."
-            : project.slug === "collaborative-content-engine"
-              ? "This is Deliverable 3 for IS373: Shared group content system. Lukas Presti's containerization, GitHub Actions CI checks, and Traefik HTTPS hosting foundation on blandbred.org are built and verified; the shared multi-user editorial queue is planned for the separate team repository."
-              : "Teaching brief: Foundational design exercise. Replace this brief with your real work as your semester projects develop. The cover is an illustrative design study, not a product screenshot."}
+          {project.slug === "portfolio-career-research"
+            ? "This is Deliverable 1 for IS373: Individual portfolio + career research. Below is the employer-driven reader analysis, Evidence-First layout decision, peer-review improvement (Issue #1), and hosted verification checks."
+            : project.slug === "rag-policy-assistant"
+              ? "This is Deliverable 2 for IS373: Individual RAG application. Below is the technical problem statement, SQLite-backed retrieval architecture, evaluation benchmark suite, and system boundaries. An interactive live retrieval demonstration is available at /rag."
+              : project.slug === "collaborative-content-engine"
+                ? "This is Deliverable 3 for IS373: Shared group content system. Lukas Presti's containerization, GitHub Actions CI checks, and Traefik HTTPS hosting foundation on blandbred.org are built and verified; the shared multi-user editorial queue is planned for the separate team repository."
+                : "Teaching brief: Foundational design exercise. Replace this brief with your real work as your semester projects develop. The cover is an illustrative design study, not a product screenshot."}
         </p>
       </div>
 
@@ -91,6 +93,26 @@ export default async function Project({
             rel="noopener noreferrer"
           >
             GitHub repository ↗
+          </a>
+        )}
+        {project.recordUrl && (
+          <a
+            className="text-link"
+            href={project.recordUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Full research &amp; check record ↗
+          </a>
+        )}
+        {project.issueUrl && (
+          <a
+            className="text-link"
+            href={project.issueUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Peer review Issue #1 ↗
           </a>
         )}
       </div>

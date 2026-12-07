@@ -4,6 +4,8 @@ const routes = [
   "/",
   "/about",
   "/work",
+  "/work/individual-final",
+  "/work/portfolio-career-research",
   "/rag",
   "/work/rag-policy-assistant",
   "/work/collaborative-content-engine",

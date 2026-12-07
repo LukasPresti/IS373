@@ -24,6 +24,16 @@ export function RAGInterface() {
     "Server SQLite (/api/rag/query)",
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [highlightedDocId, setHighlightedDocId] = useState<string | null>(null);
+
+  const openCitationSource = (docId: string) => {
+    setHighlightedDocId(docId);
+    setActiveTab("corpus");
+    setTimeout(() => {
+      const el = document.getElementById(`corpus-doc-${docId}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 40);
+  };
   const [evalResults, setEvalResults] = useState<{
     results: EvalRunResult[];
     passCount: number;
@@ -347,9 +357,34 @@ export function RAGInterface() {
                           fontSize: "0.85rem",
                         }}
                       >
-                        <strong>
-                          [{c.docId}] {c.docTitle} ({c.chunkId})
-                        </strong>
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: "0.5rem",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <strong>
+                            [{c.docId}] {c.docTitle} ({c.chunkId})
+                          </strong>
+                          <button
+                            type="button"
+                            onClick={() => openCitationSource(c.docId)}
+                            style={{
+                              fontSize: "0.78rem",
+                              fontWeight: 700,
+                              textDecoration: "underline",
+                              background: "transparent",
+                              border: "none",
+                              color: "var(--foreground)",
+                              padding: "0.15rem 0.25rem",
+                            }}
+                          >
+                            Open source document [{c.docId}] →
+                          </button>
+                        </div>
                         <p
                           style={{
                             marginTop: "0.25rem",
@@ -579,11 +614,18 @@ export function RAGInterface() {
             {policyCorpus.map((doc) => (
               <div
                 key={doc.id}
+                id={`corpus-doc-${doc.id}`}
                 style={{
-                  border: "1px solid var(--border)",
+                  border:
+                    highlightedDocId === doc.id
+                      ? "2px solid var(--foreground)"
+                      : "1px solid var(--border)",
                   borderRadius: "8px",
                   padding: "1.25rem",
-                  background: "var(--card)",
+                  background:
+                    highlightedDocId === doc.id
+                      ? "var(--muted)"
+                      : "var(--card)",
                 }}
               >
                 <div
@@ -591,10 +633,15 @@ export function RAGInterface() {
                     display: "flex",
                     justifyContent: "space-between",
                     marginBottom: "0.5rem",
+                    flexWrap: "wrap",
+                    gap: "0.5rem",
                   }}
                 >
                   <strong style={{ color: "var(--primary)" }}>
                     {doc.id}: {doc.title}
+                    {highlightedDocId === doc.id
+                      ? " (Opened from Citation)"
+                      : ""}
                   </strong>
                   <span
                     style={{

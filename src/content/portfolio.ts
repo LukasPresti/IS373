@@ -13,6 +13,8 @@ export interface ProjectRecord {
   reflection: string;
   repoUrl?: string;
   demoUrl?: string;
+  recordUrl?: string;
+  issueUrl?: string;
 }
 
 export const portfolio = {
@@ -26,6 +28,30 @@ export const portfolio = {
 };
 
 export const projects: ProjectRecord[] = [
+  {
+    slug: "portfolio-career-research",
+    title: "Evidence-First FDE Portfolio & Career Research",
+    discipline: "Career Research / Web Systems Architecture",
+    status: "Deliverable 1 — Hosted Portfolio & Career Research",
+    image: "/styles/swiss.svg",
+    imageAlt:
+      "Swiss typographic grid composition representing structured evidence-first information architecture",
+    summary:
+      "A containerized Next.js portfolio designed from three verified AI engineering job postings to surface verifiable code, tests, and live retrieval traces within 15 seconds.",
+    problem:
+      "Technical recruiters and Forward Deployed Engineering (FDE) hiring managers review dozens of student sites daily. Narrative-heavy portfolios bury working software, architectural trade-offs, and honest system boundaries.",
+    process:
+      "Analyzed three live postings across two role families: Palantir FDSE Internship (eligible Dec 2027 grad), OpenAI NYC FDE (senior reference), and Anthropic Full-Stack Product Engineer (senior reference). Compared FDE vs. Product Engineering directions and Evidence-First vs. Narrative layouts. Adopted the Sage brand archetype, placed live /rag navigation and status-badged project cards above the fold, and labeled in-progress and sample briefs transparently.",
+    outcome:
+      "Hosted on DigitalOcean behind Traefik HTTPS at blandbred.org with multi-theme WCAG 2.1 AA accessibility, green GitHub Actions CI, and classmate peer review by Tizz (GitHub Issue #1) that drove metadata title and repository link fixes.",
+    reflection:
+      "Which concrete check best proves to an engineering hiring manager that an AI-assisted portfolio reflects the candidate's own architectural judgment rather than unverified boilerplate?",
+    repoUrl: "https://github.com/LukasPresti/IS373",
+    demoUrl: "https://blandbred.org",
+    recordUrl:
+      "https://github.com/LukasPresti/IS373/blob/main/docs/career-research.md",
+    issueUrl: "https://github.com/LukasPresti/IS373/issues/1",
+  },
   {
     slug: "rag-policy-assistant",
     title: "Grounded RAG Policy Assistant",
@@ -46,6 +72,9 @@ export const projects: ProjectRecord[] = [
       "How do chunk boundary overlaps affect context preservation, and what server-side safeguards prevent unauthorized document ingestion?",
     repoUrl: "https://github.com/LukasPresti/IS373",
     demoUrl: "/rag",
+    recordUrl:
+      "https://github.com/LukasPresti/IS373/blob/main/docs/rag-technical-research.md",
+    issueUrl: "https://github.com/LukasPresti/IS373/issues/1",
   },
   {
     slug: "collaborative-content-engine",
@@ -68,6 +97,8 @@ export const projects: ProjectRecord[] = [
       "Where is the clean boundary between client-side optimistic UI updates and server-enforced security invariants during simultaneous edits?",
     repoUrl: "https://github.com/LukasPresti/IS373",
     demoUrl: "https://blandbred.org/api/health",
+    recordUrl:
+      "https://github.com/LukasPresti/IS373/blob/main/docs/group-system-research.md",
   },
   {
     slug: "campus-compass",

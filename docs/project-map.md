@@ -21,8 +21,9 @@ This is the portfolio and RAG app development phase of IS373. The working app is
 | `src/app/rag/page.tsx` | Dedicated route for Deliverable 2 RAG Application |
 | `src/app/page.tsx` | Homepage message and selected work with dynamic status badges |
 | `src/app/about/page.tsx` | About presentation and contact routes (Email, GitHub, LinkedIn) |
-| `src/app/work/page.tsx` | Work index |
-| `src/app/work/[slug]/page.tsx` | Dynamic case-study template with status callouts and demo links |
+| `src/app/work/page.tsx` | Work index with Individual Final overview callout |
+| `src/app/work/individual-final/page.tsx` | Combined Individual Final submission page linking Deliverables 1 & 2 articles, Issue #1 peer review, live RAG app, and source code |
+| `src/app/work/[slug]/page.tsx` | Dynamic case-study template with status callouts, demo, record, and issue links |
 | `src/app/layout.tsx` | Shared shell, metadata, footer, initial theme script |
 | `src/components/header.tsx` | Brand and navigation (includes `/rag` route link) |
 | `src/lib/themes.ts` | Theme registry and default |

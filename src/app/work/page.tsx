@@ -18,6 +18,24 @@ export default function Work() {
           deployments, and verifiable systems.
         </p>
       </PageIntro>
+      <div className="callout" style={{ marginBottom: "2rem" }}>
+        <strong>
+          IS373 Individual Final Overview (Deliverables 1 &amp; 2)
+        </strong>
+        <p>
+          Reviewing the final individual submission or in-class Demo Day
+          walkthrough? Open the combined overview linking both individual
+          portfolio articles, peer review changes (Issue #1), live SQLite RAG
+          traces, and source code:{" "}
+          <Link
+            className="text-link"
+            href="/work/individual-final"
+            style={{ fontWeight: 700, textDecoration: "underline" }}
+          >
+            Open Individual Final Overview (/work/individual-final) ↗
+          </Link>
+        </p>
+      </div>
       <div className="work-list">
         {projects.map((project, i) => (
           <Link href={`/work/${project.slug}`} key={project.slug}>

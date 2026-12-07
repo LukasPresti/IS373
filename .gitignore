@@ -28,5 +28,6 @@ data/
 *.sqlite-shm
 deploy-bundle.tar.gz
 
-# Private Canvas drafts (keep out of the public repo)
+# Private Canvas drafts & speaker guide (keep out of the public repo)
 docs/canvas-submission*.md
+docs/PRESENTATION_STEP_BY_STEP_GUIDE.md
