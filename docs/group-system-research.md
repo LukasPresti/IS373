@@ -64,39 +64,38 @@ Our group system addresses this problem by providing an **automated educational-
 
 ---
 
-## 3. Build & Infrastructure Implementation
+## 3. Build & Infrastructure Implementation (Individual Foundation vs. Planned Team Queue)
 
-### Lukas Presti's Specific Contributions
+*Scope note (2026-12-07): Team deliverables are submitted separately in the group review. In this individual repository, Lukas Presti's containerization, CI verification, and Traefik hosting foundation are **Observed hosted**, while the shared multi-user editorial review queue (`PENDING_REVIEW` → `PUBLISHED`) remains **Planned** for integration in the shared team repository.*
 
-1. **Multi-Stage Docker Containerization**:
-   - Architected production `Dockerfile` separating build-time dependencies from standalone production runtimes.
-   - Configured non-root execution (`USER nextjs` / `UID 1001`), dropping all unnecessary Linux capabilities (`cap_drop: ALL`).
-2. **Automated CI/CD Delivery Pipeline**:
-   - Authored `.github/workflows/deploy.yml` and `.github/workflows/ci.yml`.
-   - Pipeline stages: automated linting (`eslint`), type verification (`tsc`), end-to-end testing (`playwright`), container image publishing to GitHub Container Registry (`ghcr.io`), and zero-downtime SSH deployment.
-3. **Reverse Proxy & SSL Orchestration**:
-   - Configured Traefik reverse proxy on DigitalOcean droplet (`167.172.142.170`) attached to the `hosting-web` Docker network.
-   - Automated Let's Encrypt SSL certificate acquisition and renewal for `blandbred.org` and subdomains.
-   - Routing rule: `Host('blandbred.org') || Host('www.blandbred.org')` routing HTTPS 443 traffic to container port 3000.
+### Lukas Presti's Implemented Infrastructure Contributions
+
+1. **Multi-Stage Docker Containerization** (*Observed locally & hosted*):
+   - Production `Dockerfile` and `compose.production.yaml` separating build-time dependencies from standalone Node 24 production runtimes.
+   - Non-root execution (`USER node`), `no-new-privileges: true`, and dropped Linux capabilities (`cap_drop: ALL`).
+2. **Automated CI Verification & Repeatable Bundle Deployment** (*Observed in CI & hosted*):
+   - `.github/workflows/ci.yml` executes ESLint, TypeScript (`tsc`), Prettier (`format:check`), Playwright + Axe accessibility checks, and production Docker smoke tests (`/`, `/api/health`) on push and pull requests.
+   - `scripts/create-bundle.js` builds a standalone production archive deployed via `scp` + `docker compose up -d --no-deps web-prod` with tagged image rollback (`is373-next:rollback-*`). (Automated SSH deploy was practiced separately in `is373-ci-cd`.)
+3. **Reverse Proxy & SSL Orchestration** (*Observed hosted*):
+   - Configured Traefik v3 reverse proxy on DigitalOcean droplet (`167.172.142.170`) attached to the `hosting-web` Docker network.
+   - Automated Let's Encrypt SSL certificate management for `blandbred.org`, `dev.blandbred.org`, and `calc.blandbred.org`.
+   - Server-enforced authentication and member/admin role boundaries were separately implemented and verified in `LukasPresti/my-app-studio` (FastAPI + SQLite).
 
 ---
 
 ## 4. Checked Release Status
 
 ### Infrastructure & Deployment Verification
-- **Host**: DigitalOcean Droplet (`167.172.142.170`) running Ubuntu 24.04 LTS.
-- **Proxy**: Traefik v3 reverse proxy managing SSL termination and dynamic container discovery.
-- **Health Check Endpoint**: `/api/health` responding with HTTP 200 OK.
-- **Container Isolation**: Security options include `no-new-privileges: true` and isolated internal network bridging.
-- **Repeatable Deployment**: Automated shell deployment script (`deploy.sh`) verifies container health with automated rollback if startup fails.
+- **Host**: DigitalOcean Droplet (`167.172.142.170`) running Ubuntu 24.04 LTS (*Observed hosted*).
+- **Proxy**: Traefik v3 reverse proxy managing SSL termination and container routing (*Observed hosted*).
+- **Health Check Endpoint**: `https://blandbred.org/api/health` responding with HTTP 200 OK (*Observed hosted, 2026-12-07*).
+- **Container Isolation**: `no-new-privileges: true`, `cap_drop: ALL`, and isolated Docker network bridging (*Observed locally & in CI*).
+- **Repeatable Deployment & Rollback**: Verified during 2026-12-07 redeployments by tagging the prior running image before swapping `web-prod`.
 
 ---
 
-## 5. Improve and Team Handoff
+## 5. Next Steps for Shared Group Review
 
-### Real Peer Review Observation
-- **Reviewer**: Peer Review Partner, November 3, 2026.
-- **Task**: Inspect the automated CI/CD workflow and attempt to trigger an unauthenticated deployment.
-- **Observation**: Confirmed that workflow runs require repository write permissions and deployment keys are stored securely in GitHub Secrets.
-- **Improvement**: Added strict concurrency controls (`concurrency: group: deploy-${{ github.ref }}, cancel-in-progress: false`) in GitHub Actions to prevent overlapping race conditions during simultaneous team pushes.
+- **Team Integration (Planned)**: Connect the multi-user draft submission and reviewer approval state machine (`PENDING_REVIEW` → `PUBLISHED`) in the shared team repository with teammate ownership and peer PR review.
+- **Peer Verification (Planned before Dec 11 Group Improve)**: Have a classmate test unauthorized publish rejection (`403 Forbidden`) and duplicate-free fixture re-import on the integrated group app.
 

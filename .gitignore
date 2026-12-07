@@ -14,12 +14,19 @@ next-env.d.ts
 playwright-report/
 test-results/
 
-# Separate student sub-repositories / labs
+# Separate student sub-repositories / labs / local state
 hosting/
 is373-ci-cd/
 my-server-studio2/
+my-app-studio/
+.claude/
+presentation_ast.json
+data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 deploy-bundle.tar.gz
-
 
 # Private Canvas draft (keep out of the public repo)
 docs/canvas-submission-draft.md

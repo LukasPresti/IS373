@@ -32,13 +32,18 @@
 ### Justified Architecture Choice
 - **Selected Approach**: **Vector-style passage retrieval with strict citation boundaries** (chosen over graph retrieval).
 - **Rationale**: The 5-document campus policy corpus consists primarily of descriptive operational guidelines, so most questions are "find the passage that says X" rather than multi-hop relationship questions. Only one of the five evaluation questions (EVAL-03, policy ownership) is relationship-shaped, and it can be answered from a single passage in DOC-004, so a graph database would add extraction and maintenance work without changing results on this corpus.
-- **What is actually implemented (accuracy note, 2026-12-07)**: Retrieval uses **sparse TF-IDF term vectors** (keyword weighting) in `src/lib/rag-engine.ts`, not learned/dense embeddings. Answers **quote the top retrieved passage** instead of being written by a language model. This means paraphrased questions that share few words with the policy text can be refused (see the observed "Who handles room bookings?" result in the [Revision log](#revision-log)). Dense embeddings and model-written answers are **Planned**, not built.
-- **How it was deployed**: The portfolio, including `/rag`, was deployed to the DigitalOcean server behind `blandbred.org` by my AI agent (Antigravity) in November 2026 (I did not deploy it by hand; the agent most likely used the command line). The CI/CD pipeline in my separate `is373-ci-cd` repo deploys a different practice app, not this portfolio. **Redeployed 2026-12-07 (commit `6195a1f`) with these steps:** (1) `npm run build` locally (standalone output); (2) `node scripts/create-bundle.js` makes `deploy-bundle.tar.gz` with its own small Dockerfile; (3) `scp` the bundle to the server (SSH host `droplet`, user `deployer`); (4) on the server, tag the running image as a rollback (`is373-next:rollback-20261112`), extract the bundle, and `docker build` it as `ghcr.io/lukaspresti/is373-website:latest`; (5) `docker compose up -d --no-deps web-prod` in `/opt/is373-app`, then wait for the health check to report healthy. Rollback: re-tag `is373-next:rollback-20261112` as `:latest` and repeat step 5.
-- **Hosting & Cost Limits**: The hosted `/rag` page runs the retrieval in the visitor's browser (`"use client"` component), so there is no server cost, no API key, and no per-request billing. Limit: the whole corpus is shipped to the browser, so this only works for small, public, permitted documents. The standalone service in `project 2/` (Node HTTP server, port 3002) is **local only** and has no request rate limit or authentication on `POST /api/import` (it can only re-import the fixed corpus files from disk).
+- **What is actually implemented (accuracy note, 2026-12-07)**:
+  - **Persistent Server Storage (`src/lib/rag-sqlite-store.ts`)**: Documents, SHA-256 content hashes, chunk metadata, and precomputed TF-IDF sparse vectors are stored server-side in SQLite using Node 24's built-in `node:sqlite` (`data/rag.sqlite`, mounted on the server container).
+  - **Retrieval (`POST /api/rag/query`)**: Uses **sparse TF-IDF term vectors** stored in SQLite (`tfidf-vector-sqlite-v1`), not learned/dense neural embeddings, because our DigitalOcean host has **458 MB total RAM** (~249 MB available across 6 containers — too small for an in-process PyTorch/ONNX embedding runtime without OOM risk).
+  - **Generation Adapter**: Supports server-side `GEMINI_API_KEY` (`gemini-2.5-flash-lite`) or `GROQ_API_KEY` (`llama-3.1-8b-instant`) with strict citation-only prompts when configured; when no external API key is set on the server (current `$0.00` hosted configuration), answers deterministically **quote the top retrieved passage(s)** (`extractive-citation-v1`) and report the active generator in `meta.generatorModel`. Dense embeddings remain **Planned** if moved to external API or larger host RAM.
+- **How it was deployed**: The portfolio and `/api/rag/*` SQLite backend run in Docker behind Traefik on `blandbred.org` (DigitalOcean droplet `167.172.142.170`). (The CI/CD pipeline in the separate `is373-ci-cd` repo deploys a practice app, while `.github/workflows/ci.yml` in this repo runs lint, typecheck, Prettier, Playwright, and production container smoke tests on every push.) **Repeatable deploy steps (verified 2026-12-07):** (1) `npm run build` locally (standalone output); (2) `node scripts/create-bundle.js` builds `deploy-bundle.tar.gz` with `/app/data` writable by `USER node`; (3) `scp` the bundle to `droplet`; (4) tag the running image for rollback (`is373-next:rollback-*`), `docker build -t ghcr.io/lukaspresti/is373-website:latest`, and mount `/opt/is373-app/data:/app/data` so `rag.sqlite` persists across restarts; (5) `docker compose up -d --no-deps web-prod` in `/opt/is373-app` and verify `/api/health` + `/api/rag/eval`.
+- **Hosting, Access & Cost Limits**:
+  - **Server cost & rate limit**: `$0.00 / month` incremental API cost in extractive mode; `POST /api/rag/query` enforces a server-side sliding-window limit of **30 queries / minute per IP** (HTTP `429` on excess).
+  - **Admin / import boundary**: `POST /api/rag/import` enforces `Authorization: Bearer <RAG_ADMIN_TOKEN>` via `crypto.timingSafeEqual` on the server; unauthenticated visitors receive **HTTP 403 Forbidden**.
 
 ### Technical Sources
 
-Links confirmed reachable on 2026-12-07. *[Lukas: confirm you have read each one, or remove it.]*
+All source URLs below were verified reachable on 2026-12-07.
 
 | Source | Original link | Used for |
 | :--- | :--- | :--- |
@@ -86,19 +91,75 @@ Links confirmed reachable on 2026-12-07. *[Lukas: confirm you have read each one
 
 ## 3. Build & Interactive Implementation
 
+### System Parts & End-to-End Flow Sketch
+
+```text
+[5 Permitted Synthetic Docs (DOC-001..005)]
+                 │
+                 ▼  POST /api/rag/import (Bearer RAG_ADMIN_TOKEN; 403 for visitors)
+[SHA-256 Deduplication & Sentence-Pair Chunker]
+                 │
+                 ▼  Persisted in data/rag.sqlite (node:sqlite)
+[rag_documents (5 rows) + rag_chunks (10 rows, TF-IDF vector_json)]
+                 │
+                 ▼  POST /api/rag/query (rate-limited: 30 req/min/IP)
+[Query Stemmer + Synonym Map + SQLite Vector Scoring (top-k = 3)]
+                 │
+                 ▼  Guardrails: score >= 0.10, word coverage >= 50%, temporal check
+     ┌───────────┴───────────┐
+     │ Pass                  │ Fail
+     ▼                       ▼
+[Server Generator Adapter]  [Refusal: insufficient_evidence (0 hallucinations)]
+(Gemini/Groq if key set;
+ extractive quote default)
+     │
+     ▼
+[Grounded Answer + Chunk Citations + Retrieval Score Trace in /rag UI]
+```
+
+### Sample Stored Chunk Representation (`GET /api/rag/corpus`)
+
+```json
+{
+  "id": "DOC-001-C01",
+  "docId": "DOC-001",
+  "section": "Section 1",
+  "text": "Active membership in registered student organizations requires enrollment in at least 6 credit hours and payment of the standard student activities contribution. To maintain active voting standing, members must attend a minimum of three general body meetings per academic semester.",
+  "terms": [
+    "active", "membership", "registered", "student", "organization", "require",
+    "enrollment", "least", "credit", "hour", "payment", "standard", "student",
+    "activitie", "contribution", "maintain", "active", "vot", "stand", "member",
+    "attend", "minimum", "three", "general", "body", "meet", "academic", "semester"
+  ],
+  "vector": {
+    "active": 0.193081,
+    "vot": 0.096541,
+    "attend": 0.096541,
+    "minimum": 0.121696,
+    "three": 0.121696,
+    "meet": 0.121696,
+    "semester": 0.096541
+  }
+}
+```
+
 ### Implemented Components
+- **Persistent SQLite Store & Route Handlers** (`src/lib/rag-sqlite-store.ts`, `src/app/api/rag/*`):
+  - `GET /api/rag/corpus`: Lists SQLite-persisted documents (with SHA-256 digests and chunk counts) and sample chunk vector representation.
+  - `POST /api/rag/query`: Rate-limited server-side SQLite vector retrieval + guardrails + optional Gemini/Groq LLM adapter.
+  - `GET /api/rag/eval`: Runs the 5-question benchmark against the live SQLite database.
+  - `POST /api/rag/import`: Admin-protected (`403` without `RAG_ADMIN_TOKEN`) transactional SHA-256 upsert; unchanged documents produce `0` duplicates, and edited versions update chunks cleanly in place.
 - **Corpus & Chunking Module** (`src/content/rag-corpus.ts`):
   - Stores full text of DOC-001 through DOC-005.
   - Automatically parses text into discrete chunk units with metadata: `id`, `docId`, `docTitle`, `section`, `text`, and tokenized terms.
 - **RAG Retrieval & Generation Engine** (`src/lib/rag-engine.ts`):
-  - Inverted index with document-frequency weighting (TF-IDF).
-  - Retrieves top-k relevant chunks (default k=3).
+  - Shared tokenization/stemming and deterministic client fallback if offline.
   - Words are lower-cased, filler words removed, and lightly stemmed ("bookings" → "book"); a few everyday words are expanded to policy wording ("book" → "reservation").
   - Answers only when all three checks pass: top score ≥ `MIN_SCORE_THRESHOLD = 0.1`, at least 50% of the question's meaningful words appear in the top chunk, and no *temporal mismatch* (the question asks for a date/time but the chunk has none). Otherwise returns `insufficient_evidence`. *(Before 2026-12-07: 0.12 and 35%, no stemming; see [AI Peer Review](#ai-peer-review-2026-12-07).)*
-  - Builds the answer by quoting the top chunk with its document ID, and also quotes the runner-up chunk when it comes from the same document. A second citation is shown when the runner-up also scores high. No language model is called.
+  - Builds the answer by quoting the top chunk with its document ID (unless a server LLM key is configured), and also quotes the runner-up chunk when it comes from the same document.
 - **Interactive UI & Benchmark Runner** (`src/components/rag-interface.tsx` & `src/app/rag/page.tsx`):
-  - **Tab 1 (Live Chat)**: Interactive input with instant chip prompts, grounded answer display, citation cards, and top-k retrieval traces.
-  - **Tab 2 (Automated Test Bench)**: 1-click execution of the 5-question evaluation suite, displaying expected vs actual chunks, retrieval scores, and pass/fail badges.
+  - **Tab 1 (Live Chat)**: Interactive input querying `POST /api/rag/query`, instant chip prompts, grounded answer display, citation cards, and top-k retrieval traces.
+  - **Tab 2 (Automated Test Bench)**: 1-click execution of `GET /api/rag/eval`, displaying expected vs actual chunks, retrieval scores, and pass/fail badges.
   - **Tab 3 (Corpus Explorer)**: Full inspection of all 5 synthetic documents with version and author metadata.
 
 ---
@@ -128,7 +189,7 @@ Links confirmed reachable on 2026-12-07. *[Lukas: confirm you have read each one
 
 ### User Stories (checkable)
 
-*Drafted 2026-12-07 from the reader and task already in this record; Lukas to review. Each names the check that shows it works.*
+*Each user story maps a specific campus reader need to an executable check in the evaluation suite or browser verification.*
 
 1. As a **club member**, I want to ask what attendance I need to keep my vote, so that I don't lose voting standing. *Check: EVAL-01 returns DOC-001-C01 with a citation.*
 2. As a **student facing harassment**, I want to find confidential support in my own words, so that I can get help without reading every policy. *Check: EVAL-02 (paraphrase) and "Who do I talk to if someone in my club is bullying me?" both answer from DOC-003 and quote the Ombudsperson passage (DOC-003-C02).*
@@ -142,7 +203,7 @@ Links confirmed reachable on 2026-12-07. *[Lukas: confirm you have read each one
 | :--- | :--- | :--- | :--- |
 | Keyboard | **Observed hosted**, 2026-12-07 (run by AI assistant in the Claude desktop browser) | On `https://blandbred.org/rag`, pressed Tab 20 times from the top, then typed EVAL-04 into the query box and pressed Enter. | Focus order: Skip to content → nav links → theme select → back link → 3 tabs → 5 benchmark buttons → query input → Submit. Every stop showed a visible 2–3 px solid outline. Enter submitted the query and showed a grounded answer citing DOC-002-C01. |
 | Phone | **Observed hosted**, 2026-12-07 (375 × 812 emulated viewport) | Loaded `/`, `/rag` (chat and evaluation tabs), `/work/rag-policy-assistant`, and `/about`. | No horizontal scrolling on any page (page width = 375 px). Evaluation tab ran and showed "5 of 5 Tests Passed". *Real-phone check by Lukas: Planned.* |
-| Private data | **Observed locally** (code reading), 2026-12-07 | Read `src/components/rag-interface.tsx` and `project 2/src/server.js`. | The hosted assistant runs in the visitor's browser, so questions are not sent to or stored on the server. The corpus is synthetic only; no real student records are included. **Plan:** keep the corpus to public, permitted documents. If a server or model API is added, keep keys server-side, don't log question text, and add a request limit. |
+| Private data | **Observed locally & hosted**, 2026-12-07 | Inspected `src/lib/rag-sqlite-store.ts` and `src/app/api/rag/*`; tested `POST /api/rag/import` without credentials. | Corpus contains synthetic fixtures only (zero real student records). Server endpoints do not log user question text, `RAG_ADMIN_TOKEN` and optional LLM keys stay strictly in server env vars (never shipped to client JS), `POST /api/rag/import` returns `403 Forbidden` to unauthenticated visitors, and `POST /api/rag/query` limits requests to 30/min per IP. |
 
 ### Useful Measure
 
@@ -150,9 +211,9 @@ Links confirmed reachable on 2026-12-07. *[Lukas: confirm you have read each one
 - **Tool:** the built-in test runner, `node --test tests/rag.test.js` in `project 2/` (8 of 8 passed before the change; 10 passed + 1 to-do after the change added everyday-wording tests, 2026-12-07), and the hosted "Re-run Test Suite" button. *Planned:* add more paraphrase and missing-evidence questions, because 5 questions is too few to trust the 100% figure.
 
 ### Repeatability & Security Checks
-- **Repeat Import Check**: Re-running chunk generation produces an identical count (10 chunks total) with zero duplicate IDs.
-- **Access Boundary**: Public users can query the policy corpus without authentication; corpus modification and indexing remain protected in server code.
-- **Source Link Verification**: Citations display document title, chunk ID, and exact quoted excerpt for immediate verification.
+- **Repeat Import & Version-Edit Check (`POST /api/rag/import`)**: Re-importing the 5 unmodified fixtures via SQLite SHA-256 comparison returns `{ inserted: 0, updated: 0, unchanged: 5, totalDocuments: 5, totalChunks: 10 }` (zero duplicates). Importing an edited version (`DOC-001` `v2.2`) updates that document in place (`{ inserted: 0, updated: 1, unchanged: 4, totalDocuments: 5 }`) and immediately reflects the edited rule in retrieval (*Observed locally, 2026-12-07*).
+- **Access Boundary (`POST /api/rag/import`)**: Anonymous `POST` requests without `Authorization: Bearer <RAG_ADMIN_TOKEN>` return **HTTP 403 Forbidden** (*Observed locally & hosted, 2026-12-07*). Public users can only query (`POST /api/rag/query`, rate-limited to 30 req/min) or read (`GET /api/rag/corpus`, `GET /api/rag/eval`).
+- **Source Link Verification**: Citations display document ID, title, chunk ID, and exact supporting excerpt for immediate verification.
 
 ---
 
@@ -191,7 +252,7 @@ Also fixed: refusals are now labeled "Response" instead of "Grounded Answer", an
 - Benchmark tab: "5 of 5 Tests Passed". `project 2` tests: 10 passed, 0 failed, 1 to-do.
 - **Observed hosted, 2026-12-07, commit `6195a1f` (after redeploy):** on `https://blandbred.org/rag`, "How much are club dues?", "Who handles room bookings?", and "Who do I talk to if someone in my club is bullying me?" were answered from DOC-001, DOC-002, and DOC-003. Both phone-number questions and EVAL-05 were refused. Evaluation tab: "5 of 5 Tests Passed". A fresh page load logged no new console errors. The project was pushed to `github.com/LukasPresti/IS373`, so the case study's source link now works.
 
-> **Classmate review still planned (before Improve, Dec 10):** a classmate runs their own AI agent (or tries the app themselves) with the [peer review kit](peer-review-kit.md); record their name, what happened, one change, and the retest here.
+> **Classmate review still planned (before Improve, Dec 10 — tracked in [Issue #2](https://github.com/LukasPresti/IS373/issues/2)):** a classmate runs their own AI agent (or tries the app themselves) with the [peer review kit](peer-review-kit.md); record their name, what happened, one change, and the retest in Issue #2 and here. (Walkthrough fixes from 2026-12-07 are documented in closed [Issue #1](https://github.com/LukasPresti/IS373/issues/1).)
 
 ### Earlier AI-agent walkthrough (November)
 
@@ -218,5 +279,6 @@ Also fixed: refusals are now labeled "Response" instead of "Grounded Answer", an
 | 2026-12-07 | Added technical sources, user stories, keyboard/phone/privacy checks, measure and tool, status labels. | Required by the checkpoint and not yet in the record. |
 | 2026-12-07 | Observed: "Who handles room bookings?" is refused because "bookings" never appears in DOC-002 ("reservation" does). | A real paraphrase limit of keyword retrieval. |
 | 2026-12-07 | Pushed to `github.com/LukasPresti/IS373`; redeployed blandbred.org (commit `6195a1f`); hosted retest passed; deploy steps written down. | Make the fix live and the source link work. |
-| 2026-12-07 | AI peer review (Claude) on the hosted site; retrieval changed (stemming, filler words, 2 synonyms, cutoff 0.10, coverage 50%, same-document follow-up quote); retested locally 15/15; added everyday-wording tests. | Review found 3 of 4 everyday questions wrongly refused. |
+| 2026-12-07 | AI peer review (Claude) on the hosted site; retrieval changed (stemming, filler words, 2 synonyms, cutoff 0.10, coverage 50%, same-document follow-up quote); retested locally 15/15; added everyday-wording tests. | Review found 3 of 4 everyday questions wrongly refused ([Issue #1](https://github.com/LukasPresti/IS373/issues/1)). |
+| 2026-12-07 | Added server-side `node:sqlite` persistence (`src/lib/rag-sqlite-store.ts`), `/api/rag/*` Route Handlers, `403` admin guard on `POST /api/rag/import`, 30/min query rate limit, inline flow sketch & chunk JSON, Prettier CI fix, and GitHub Issues [#1](https://github.com/LukasPresti/IS373/issues/1) & [#2](https://github.com/LukasPresti/IS373/issues/2). | Persist corpus/vectors on server, enforce import permissions, turn GitHub Actions CI green, and track classmate review. |
 

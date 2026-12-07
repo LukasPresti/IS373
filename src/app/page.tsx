@@ -9,7 +9,8 @@ export default function Home() {
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">
-            <span className="status-dot" /> AI FORWARD DEPLOYED ENGINEERING / 001
+            <span className="status-dot" /> AI FORWARD DEPLOYED ENGINEERING /
+            001
           </p>
           <h1>
             ENGINEERING

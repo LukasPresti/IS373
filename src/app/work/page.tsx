@@ -29,12 +29,15 @@ export default function Work() {
             />
             <div>
               <p className="eyebrow">
-                0{i + 1} / {project.status ? project.status.toUpperCase() : "CASE STUDY"}
+                0{i + 1} /{" "}
+                {project.status ? project.status.toUpperCase() : "CASE STUDY"}
               </p>
               <h2>{project.title}</h2>
               <p>{project.summary}</p>
               <p className="small-note">{project.discipline}</p>
-              <span className="text-link">View case study & architecture ↗</span>
+              <span className="text-link">
+                View case study & architecture ↗
+              </span>
             </div>
           </Link>
         ))}

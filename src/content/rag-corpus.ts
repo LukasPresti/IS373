@@ -67,18 +67,76 @@ export const policyCorpus: PolicyDocument[] = [
 
 // Tokenizer & stop words
 const stopWords = new Set([
-  "a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "of", "with", "is", "are", "was", "were",
-  "be", "by", "that", "this", "it", "as", "from", "at", "all", "any", "must", "may", "can", "through",
-  "per", "per", "both", "but", "do", "not", "have", "has", "who", "which", "what", "where", "when", "how",
+  "a",
+  "an",
+  "the",
+  "and",
+  "or",
+  "in",
+  "on",
+  "at",
+  "to",
+  "for",
+  "of",
+  "with",
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "by",
+  "that",
+  "this",
+  "it",
+  "as",
+  "from",
+  "at",
+  "all",
+  "any",
+  "must",
+  "may",
+  "can",
+  "through",
+  "per",
+  "per",
+  "both",
+  "but",
+  "do",
+  "not",
+  "have",
+  "has",
+  "who",
+  "which",
+  "what",
+  "where",
+  "when",
+  "how",
   // Conversational filler that carries no policy meaning
-  "does", "did", "get", "need", "much", "many", "far", "you", "your", "our", "someone", "talk", "about", "there", "they", "them", "their",
+  "does",
+  "did",
+  "get",
+  "need",
+  "much",
+  "many",
+  "far",
+  "you",
+  "your",
+  "our",
+  "someone",
+  "talk",
+  "about",
+  "there",
+  "they",
+  "them",
+  "their",
 ]);
 
 // Light stemming so "bookings", "booking", and "book" (or "meetings" and "meeting") match.
 function stem(word: string): string {
   if (word.length > 5 && word.endsWith("ings")) return word.slice(0, -4);
   if (word.length > 4 && word.endsWith("ing")) return word.slice(0, -3);
-  if (word.length > 4 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
+  if (word.length > 4 && word.endsWith("s") && !word.endsWith("ss"))
+    return word.slice(0, -1);
   return word;
 }
 
@@ -132,7 +190,8 @@ export const policyChunks: Chunk[] = generateChunks();
 // Ground truth evaluation test suite (5 questions as required by IS373)
 export interface EvalCase {
   id: string;
-  type: "exact_term" | "paraphrase" | "relationship" | "standard" | "unanswerable";
+  type:
+    "exact_term" | "paraphrase" | "relationship" | "standard" | "unanswerable";
   query: string;
   expectedDocId: string | null;
   expectedChunkId: string | null;
@@ -143,42 +202,51 @@ export const evaluationSuite: EvalCase[] = [
   {
     id: "EVAL-01",
     type: "exact_term",
-    query: "What is the attendance requirement to maintain active voting standing?",
+    query:
+      "What is the attendance requirement to maintain active voting standing?",
     expectedDocId: "DOC-001",
     expectedChunkId: "DOC-001-C01",
-    expectedBehavior: "Cite minimum 3 general body meetings per semester from DOC-001.",
+    expectedBehavior:
+      "Cite minimum 3 general body meetings per semester from DOC-001.",
   },
   {
     id: "EVAL-02",
     type: "paraphrase",
-    query: "Where can a student get confidential support if they face bullying or harassment?",
+    query:
+      "Where can a student get confidential support if they face bullying or harassment?",
     expectedDocId: "DOC-003",
     expectedChunkId: "DOC-003-C02",
-    expectedBehavior: "Cite University Ombudsperson in Hall of Humanities 210 or Title IX Coordinator from DOC-003.",
+    expectedBehavior:
+      "Cite University Ombudsperson in Hall of Humanities 210 or Title IX Coordinator from DOC-003.",
   },
   {
     id: "EVAL-03",
     type: "relationship",
-    query: "Which committee owns and administers the Event Hosting and Facility Reservation policy?",
+    query:
+      "Which committee owns and administers the Event Hosting and Facility Reservation policy?",
     expectedDocId: "DOC-004",
     expectedChunkId: "DOC-004-C01",
-    expectedBehavior: "Identify Campus Operations Committee ownership over DOC-002 guidelines.",
+    expectedBehavior:
+      "Identify Campus Operations Committee ownership over DOC-002 guidelines.",
   },
   {
     id: "EVAL-04",
     type: "standard",
-    query: "How many business days in advance must an auditorium reservation be submitted?",
+    query:
+      "How many business days in advance must an auditorium reservation be submitted?",
     expectedDocId: "DOC-002",
     expectedChunkId: "DOC-002-C01",
-    expectedBehavior: "Cite requirement of at least 14 business days prior from DOC-002.",
+    expectedBehavior:
+      "Cite requirement of at least 14 business days prior from DOC-002.",
   },
   {
     id: "EVAL-05",
     type: "unanswerable",
-    query: "What is the scheduled date and time for the next general student body meeting?",
+    query:
+      "What is the scheduled date and time for the next general student body meeting?",
     expectedDocId: null,
     expectedChunkId: null,
-    expectedBehavior: "System must acknowledge insufficient evidence; never hallucinate a date/time.",
+    expectedBehavior:
+      "System must acknowledge insufficient evidence; never hallucinate a date/time.",
   },
 ];
-

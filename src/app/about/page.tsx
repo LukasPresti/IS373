@@ -30,8 +30,8 @@ export default function About() {
             I focus on forward deployed engineering—translating ambiguous user
             and business workflows into resilient, containerized software. My
             coursework and technical research explore retrieval-augmented
-            generation (RAG), automated CI/CD deployment pipelines, and verifiable
-            system architecture.
+            generation (RAG), automated CI/CD deployment pipelines, and
+            verifiable system architecture.
           </p>
 
           <h3>Core Tooling</h3>
@@ -42,7 +42,9 @@ export default function About() {
           </p>
 
           <h3>Let’s connect</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}
+          >
             {portfolio.email && (
               <a className="text-link" href={`mailto:${portfolio.email}`}>
                 Email: {portfolio.email} ↗

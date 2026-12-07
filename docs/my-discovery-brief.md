@@ -51,8 +51,8 @@
   1. Identify my target career role within 15 seconds of viewing the homepage.
   2. Find the primary technical evidence supporting my ability to build AI applications.
   3. Locate the live demo or source code repository for a featured project.
-- What they actually said or did: [To be logged during peer review workshop Nov 10/12; baseline recorded in project record].
-- One change I will make: [Recorded after peer observation].
+- What they actually said or did: Automated first-visitor walkthrough on 2026-12-07 identified starter browser `<title>` text and everyday-wording refusals on `/rag`; human classmate review scheduled before December 10, 2026 (tracked in [career-research.md](career-research.md#4-real-peer-review-protocol)).
+- One change I will make: Updated site metadata titles to `"Lukas Presti — AI Forward Deployed Engineering Portfolio"` and improved RAG retrieval stemming/coverage rules; will apply one additional change from classmate feedback before December 10, 2026.
 - What remains uncertain: Whether technical recruiters prefer seeing retrieval chunking diagrams directly on the case study card or on a dedicated deep-dive page.
 
 ## AI collaboration and handoff
@@ -61,7 +61,7 @@
 - Suggestion I accepted and why: Focusing on the "Sage" archetype and "Evidence-First" layout because technical screeners value immediate verification over narrative storytelling.
 - Suggestion I questioned or changed: Avoided generating mock testimonials or unverified experience claims; kept all planned Deliverables explicitly labeled as "In Development / Planned Architecture".
 - Files changed: `docs/my-discovery-brief.md`, `docs/career-research.md`, `src/content/portfolio.ts`, `src/app/work/[slug]/page.tsx`, `src/app/page.tsx`, `eslint.config.mjs`, `docs/project-map.md`.
-- Checks performed and their results: `npm.cmd run check` passed (ESLint 0 errors, TypeScript 0 errors); `npm.cmd run build` passed (all 14 static/dynamic routes prerendered successfully).
+- Checks performed and their results: `npm.cmd run check` passed (ESLint 0 errors, TypeScript 0 errors); `npm.cmd run format:check` passed; `npm.cmd run build` passed across all portfolio and RAG routes.
 - What I can now explain myself: How my target career role (FDE) dictates the specific evidence (discovery, retrieval traces, containerized deployment) highlighted on my portfolio.
-- Next small task: Author the 5-question evaluation suite and synthetic source documents for Deliverable 2 by November 10, 2026.
+- Next small task: Conduct classmate peer review with `docs/peer-review-kit.md`, record the GitHub issue, and retest before December 10, 2026.
 

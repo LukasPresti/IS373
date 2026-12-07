@@ -26,6 +26,13 @@ The application includes a homepage, About page, sample case-study pages, an int
 
 After starting the app, explore `/work`, `/rag`, `/about`, `/studio`, and `/learn`. Supplementary course guidance lives in the Markdown documents linked here, so you can read it before the app is running.
 
+## Research Review Index (Individual Deliverables 1 & 2)
+
+- **1. Individual portfolio + career research** — [Full Record](docs/career-research.md) · Hosted portfolio: https://blandbred.org (*Observed hosted, 2026-12-07*)
+  - [Original employer postings & dates checked](docs/career-research.md#original-employer-postings) (*Observed 2026-12-07*) · [Two career directions compared](docs/career-research.md#comparison-of-two-career-directions) · [Target reader & role](docs/career-research.md#target-reader-and-desired-action) · [Responsibility-to-evidence map](docs/career-research.md#responsibility-to-evidence-mapping) · [Two layouts compared](docs/career-research.md#comparison-of-two-lightweight-layout-options) · [Hosted keyboard/phone/link checks](docs/career-research.md#hosted-checks) (*Observed hosted*) · [Peer review protocol & log](docs/career-research.md#4-real-peer-review-protocol) ([Issue #1](https://github.com/LukasPresti/IS373/issues/1) closed; [Issue #2](https://github.com/LukasPresti/IS373/issues/2) open for classmate review before Dec 10).
+- **2. Individual RAG app + technical research** — [Full Record](docs/rag-technical-research.md) · Hosted RAG app: https://blandbred.org/rag (*Observed hosted, 2026-12-07*)
+  - [Original technical sources & dates](docs/rag-technical-research.md#technical-sources) (*Observed 2026-12-07*) · [Vector vs. graph vs. keyword comparison](docs/rag-technical-research.md#comparison-of-retrieval-approaches) · [Architecture choice & limits](docs/rag-technical-research.md#justified-architecture-choice) · [Permitted source manifest](docs/rag-technical-research.md#permitted-synthetic-source-manifest) · [Flow sketch & stored chunk JSON](docs/rag-technical-research.md#3-build--interactive-implementation) · [5 evaluation questions (planned)](docs/rag-technical-research.md#ground-truth-evaluation-suite-5-benchmark-queries) vs. [Executed results (observed)](docs/rag-technical-research.md#actual-benchmark-execution-results) · [Checkable user stories](docs/rag-technical-research.md#user-stories-checkable) · [Keyboard/phone/privacy checks](docs/rag-technical-research.md#accessibility-phone-and-privacy-checks) · [Measure & tool](docs/rag-technical-research.md#useful-measure) · [Revision log](docs/rag-technical-research.md#revision-log).
+
 ## Course Deliverables & Reference
 
 - [Deliverable 1: Career research & portfolio plan](docs/career-research.md) — Employer research, role comparison, and portfolio design record.

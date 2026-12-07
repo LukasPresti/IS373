@@ -53,14 +53,17 @@ export default async function Project({
         <strong>{project.status}</strong>
         <p>
           {project.slug === "rag-policy-assistant"
-            ? "This is Deliverable 2 for IS373: Individual RAG application. Below is the technical problem statement, retrieval architecture, evaluation benchmark suite, and system boundaries. An interactive live retrieval demonstration is available."
+            ? "This is Deliverable 2 for IS373: Individual RAG application. Below is the technical problem statement, SQLite-backed retrieval architecture, evaluation benchmark suite, and system boundaries. An interactive live retrieval demonstration is available at /rag."
             : project.slug === "collaborative-content-engine"
-              ? "This is Deliverable 3 for IS373: Shared group content system. Below is the multi-user editorial problem, server architecture, and Lukas Presti's specific planned contribution (Docker containerization, CI/CD pipeline, and Traefik reverse proxy deployment)."
+              ? "This is Deliverable 3 for IS373: Shared group content system. Lukas Presti's containerization, GitHub Actions CI checks, and Traefik HTTPS hosting foundation on blandbred.org are built and verified; the shared multi-user editorial queue is planned for the separate team repository."
               : "Teaching brief: Foundational design exercise. Replace this brief with your real work as your semester projects develop. The cover is an illustrative design study, not a product screenshot."}
         </p>
       </div>
 
-      <div className="button-row" style={{ marginTop: "1rem", marginBottom: "2rem" }}>
+      <div
+        className="button-row"
+        style={{ marginTop: "1rem", marginBottom: "2rem" }}
+      >
         {project.slug === "rag-policy-assistant" && (
           <Link
             className="text-link"

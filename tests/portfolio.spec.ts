@@ -162,3 +162,25 @@ test("skip link is reachable by keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
 });
+
+test("SQLite RAG API enforces visitor import 403 and passes 5-query benchmark", async ({
+  request,
+}) => {
+  const forbiddenImport = await request.post("/api/rag/import", { data: {} });
+  expect(forbiddenImport.status()).toBe(403);
+
+  const evalRes = await request.get("/api/rag/eval");
+  expect(evalRes.status()).toBe(200);
+  const evalJson = await evalRes.json();
+  expect(evalJson.passCount).toBe(5);
+  expect(evalJson.totalCount).toBe(5);
+  expect(evalJson.meta.storageBackend).toBe("node:sqlite");
+
+  const queryRes = await request.post("/api/rag/query", {
+    data: { query: "Who handles room bookings?" },
+  });
+  expect(queryRes.status()).toBe(200);
+  const queryJson = await queryRes.json();
+  expect(queryJson.status).toBe("grounded");
+  expect(queryJson.citations[0].docId).toBe("DOC-002");
+});

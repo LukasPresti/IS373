@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  policyCorpus,
-  policyChunks,
-} from "@/content/rag-corpus";
+import { policyCorpus, policyChunks } from "@/content/rag-corpus";
 import {
   answerQuery,
   runEvaluationSuite,
@@ -14,11 +11,19 @@ import {
 import { Button } from "@/components/ui/button";
 
 export function RAGInterface() {
-  const [activeTab, setActiveTab] = useState<"chat" | "eval" | "corpus">("chat");
+  const [activeTab, setActiveTab] = useState<"chat" | "eval" | "corpus">(
+    "chat",
+  );
   const [query, setQuery] = useState("");
   const [currentAnswer, setCurrentAnswer] = useState<RAGAnswer | null>(() =>
-    answerQuery("What is the attendance requirement to maintain active voting standing?")
+    answerQuery(
+      "What is the attendance requirement to maintain active voting standing?",
+    ),
   );
+  const [executionSource, setExecutionSource] = useState<string>(
+    "Server SQLite (/api/rag/query)",
+  );
+  const [isLoading, setIsLoading] = useState(false);
   const [evalResults, setEvalResults] = useState<{
     results: EvalRunResult[];
     passCount: number;
@@ -27,20 +32,73 @@ export function RAGInterface() {
   } | null>(null);
 
   const sampleQueries = [
-    { label: "Attendance rule (Exact)", q: "What is the attendance requirement to maintain active voting standing?" },
-    { label: "Bullying & support (Paraphrase)", q: "Where can a student get confidential support if they face bullying or harassment?" },
-    { label: "Policy ownership (Relationship)", q: "Which committee owns and administers the Event Hosting and Facility Reservation policy?" },
-    { label: "Room booking notice (Standard)", q: "How many business days in advance must an auditorium reservation be submitted?" },
-    { label: "Next meeting date (Unanswerable)", q: "What is the scheduled date and time for the next general student body meeting?" },
+    {
+      label: "Attendance rule (Exact)",
+      q: "What is the attendance requirement to maintain active voting standing?",
+    },
+    {
+      label: "Bullying & support (Paraphrase)",
+      q: "Where can a student get confidential support if they face bullying or harassment?",
+    },
+    {
+      label: "Policy ownership (Relationship)",
+      q: "Which committee owns and administers the Event Hosting and Facility Reservation policy?",
+    },
+    {
+      label: "Room booking notice (Standard)",
+      q: "How many business days in advance must an auditorium reservation be submitted?",
+    },
+    {
+      label: "Next meeting date (Unanswerable)",
+      q: "What is the scheduled date and time for the next general student body meeting?",
+    },
   ];
 
-  const handleAsk = (textToAsk: string) => {
+  const handleAsk = async (textToAsk: string) => {
     if (!textToAsk.trim()) return;
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/rag/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: textToAsk }),
+      });
+      if (response.ok) {
+        const data = (await response.json()) as RAGAnswer & {
+          meta?: { storageBackend?: string; generatorModel?: string };
+        };
+        setCurrentAnswer(data);
+        setExecutionSource(
+          `Server ${data.meta?.storageBackend ?? "node:sqlite"} · ${data.meta?.generatorModel ?? "extractive-citation-v1"}`,
+        );
+        return;
+      }
+    } catch {
+      // Fallback to deterministic local engine if server is unreachable
+    } finally {
+      setIsLoading(false);
+    }
     const res = answerQuery(textToAsk);
     setCurrentAnswer(res);
+    setExecutionSource("Client fallback (in-memory TF-IDF)");
   };
 
-  const handleRunEval = () => {
+  const handleRunEval = async () => {
+    try {
+      const response = await fetch("/api/rag/eval");
+      if (response.ok) {
+        const outcome = (await response.json()) as {
+          results: EvalRunResult[];
+          passCount: number;
+          totalCount: number;
+          accuracy: number;
+        };
+        setEvalResults(outcome);
+        return;
+      }
+    } catch {
+      // Fallback to local evaluation runner
+    }
     const outcome = runEvaluationSuite();
     setEvalResults(outcome);
   };
@@ -92,13 +150,21 @@ export function RAGInterface() {
       {activeTab === "chat" && (
         <div>
           <p className="intro-copy" style={{ marginBottom: "1rem" }}>
-            Ask questions grounded strictly in the 5 registered campus policy documents.
-            Queries outside the corpus trigger an explicit <strong>insufficient evidence</strong> fallback.
+            Ask questions grounded strictly in the 5 registered campus policy
+            documents. Queries outside the corpus trigger an explicit{" "}
+            <strong>insufficient evidence</strong> fallback.
           </p>
 
           {/* Quick Query Chips */}
           <div style={{ marginBottom: "1.5rem" }}>
-            <span style={{ fontSize: "0.85rem", color: "var(--muted-foreground)", display: "block", marginBottom: "0.5rem" }}>
+            <span
+              style={{
+                fontSize: "0.85rem",
+                color: "var(--muted-foreground)",
+                display: "block",
+                marginBottom: "0.5rem",
+              }}
+            >
               Try a benchmark query:
             </span>
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -148,8 +214,22 @@ export function RAGInterface() {
                 color: "var(--foreground)",
               }}
             />
-            <Button type="submit">Submit Query</Button>
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? "Querying…" : "Submit Query"}
+            </Button>
           </form>
+
+          <p
+            style={{
+              fontSize: "0.8rem",
+              color: "var(--muted-foreground)",
+              marginBottom: "1rem",
+            }}
+          >
+            Backend: <strong>{executionSource}</strong> · Import endpoint (
+            <code>POST /api/rag/import</code>):{" "}
+            <strong>Server-enforced 403 for unauthenticated visitors</strong>
+          </p>
 
           {/* Current Answer Display */}
           {currentAnswer && (
@@ -183,9 +263,13 @@ export function RAGInterface() {
                         ? "rgba(16, 185, 129, 0.15)"
                         : "rgba(239, 68, 68, 0.15)",
                     color:
-                      currentAnswer.status === "grounded" ? "#10b981" : "#ef4444",
+                      currentAnswer.status === "grounded"
+                        ? "#10b981"
+                        : "#ef4444",
                     border: `1px solid ${
-                      currentAnswer.status === "grounded" ? "#10b981" : "#ef4444"
+                      currentAnswer.status === "grounded"
+                        ? "#10b981"
+                        : "#ef4444"
                     }`,
                   }}
                 >
@@ -193,18 +277,40 @@ export function RAGInterface() {
                     ? "✓ Grounded in Verified Policy"
                     : "⚠ Insufficient Evidence (Refused Guess)"}
                 </span>
-                <span style={{ fontSize: "0.8rem", color: "var(--muted-foreground)" }}>
+                <span
+                  style={{
+                    fontSize: "0.8rem",
+                    color: "var(--muted-foreground)",
+                  }}
+                >
                   Retrieval Latency:{" "}
                   {/* Timing differs between the prerendered page and the browser, so skip the hydration text check here */}
-                  <strong suppressHydrationWarning>{currentAnswer.latencyMs} ms</strong>
+                  <strong suppressHydrationWarning>
+                    {currentAnswer.latencyMs} ms
+                  </strong>
                 </span>
               </div>
 
               <div style={{ marginBottom: "1.25rem" }}>
-                <strong style={{ fontSize: "0.85rem", textTransform: "uppercase", color: "var(--muted-foreground)", display: "block" }}>
-                  {currentAnswer.status === "grounded" ? "Grounded Answer (quoted from source):" : "Response:"}
+                <strong
+                  style={{
+                    fontSize: "0.85rem",
+                    textTransform: "uppercase",
+                    color: "var(--muted-foreground)",
+                    display: "block",
+                  }}
+                >
+                  {currentAnswer.status === "grounded"
+                    ? "Grounded Answer (quoted from source):"
+                    : "Response:"}
                 </strong>
-                <p style={{ fontSize: "1.1rem", lineHeight: 1.6, marginTop: "0.25rem" }}>
+                <p
+                  style={{
+                    fontSize: "1.1rem",
+                    lineHeight: 1.6,
+                    marginTop: "0.25rem",
+                  }}
+                >
                   {currentAnswer.answer}
                 </p>
               </div>
@@ -212,10 +318,24 @@ export function RAGInterface() {
               {/* Citations */}
               {currentAnswer.citations.length > 0 && (
                 <div style={{ marginBottom: "1.25rem" }}>
-                  <strong style={{ fontSize: "0.85rem", textTransform: "uppercase", color: "var(--muted-foreground)", display: "block", marginBottom: "0.5rem" }}>
+                  <strong
+                    style={{
+                      fontSize: "0.85rem",
+                      textTransform: "uppercase",
+                      color: "var(--muted-foreground)",
+                      display: "block",
+                      marginBottom: "0.5rem",
+                    }}
+                  >
                     Verified Citations & Supporting Passages:
                   </strong>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.5rem",
+                    }}
+                  >
                     {currentAnswer.citations.map((c, i) => (
                       <div
                         key={i}
@@ -230,7 +350,12 @@ export function RAGInterface() {
                         <strong>
                           [{c.docId}] {c.docTitle} ({c.chunkId})
                         </strong>
-                        <p style={{ marginTop: "0.25rem", color: "var(--muted-foreground)" }}>
+                        <p
+                          style={{
+                            marginTop: "0.25rem",
+                            color: "var(--muted-foreground)",
+                          }}
+                        >
                           &ldquo;{c.text}&rdquo;
                         </p>
                       </div>
@@ -241,10 +366,24 @@ export function RAGInterface() {
 
               {/* Trace Log */}
               <div>
-                <strong style={{ fontSize: "0.85rem", textTransform: "uppercase", color: "var(--muted-foreground)", display: "block", marginBottom: "0.5rem" }}>
+                <strong
+                  style={{
+                    fontSize: "0.85rem",
+                    textTransform: "uppercase",
+                    color: "var(--muted-foreground)",
+                    display: "block",
+                    marginBottom: "0.5rem",
+                  }}
+                >
                   Retrieval Trace (Top-k Chunks):
                 </strong>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.35rem",
+                  }}
+                >
                   {currentAnswer.retrievedChunks.map((rc, i) => (
                     <div
                       key={i}
@@ -258,7 +397,8 @@ export function RAGInterface() {
                       }}
                     >
                       <span>
-                        #{i + 1} <strong>{rc.chunk.id}</strong> ({rc.chunk.docId})
+                        #{i + 1} <strong>{rc.chunk.id}</strong> (
+                        {rc.chunk.docId})
                       </span>
                       <span>
                         Similarity Score: <strong>{rc.score.toFixed(4)}</strong>
@@ -266,7 +406,12 @@ export function RAGInterface() {
                     </div>
                   ))}
                   {currentAnswer.retrievedChunks.length === 0 && (
-                    <span style={{ fontSize: "0.8rem", color: "var(--muted-foreground)" }}>
+                    <span
+                      style={{
+                        fontSize: "0.8rem",
+                        color: "var(--muted-foreground)",
+                      }}
+                    >
                       No matching chunks retrieved above zero threshold.
                     </span>
                   )}
@@ -292,8 +437,11 @@ export function RAGInterface() {
           >
             <div>
               <h2>IS373 5-Question Ground-Truth Benchmark</h2>
-              <p style={{ color: "var(--muted-foreground)", fontSize: "0.9rem" }}>
-                Tests exact term, paraphrase, relationship traversal, and unanswerable fallback.
+              <p
+                style={{ color: "var(--muted-foreground)", fontSize: "0.9rem" }}
+              >
+                Tests exact term, paraphrase, relationship traversal, and
+                unanswerable fallback.
               </p>
             </div>
             <Button onClick={handleRunEval}>Re-run Test Suite</Button>
@@ -315,15 +463,28 @@ export function RAGInterface() {
                   marginBottom: "1.5rem",
                 }}
               >
-                <h3 style={{ margin: 0, color: evalResults.accuracy === 100 ? "#10b981" : "#f59e0b" }}>
-                  {evalResults.passCount} of {evalResults.totalCount} Tests Passed ({evalResults.accuracy}%)
+                <h3
+                  style={{
+                    margin: 0,
+                    color: evalResults.accuracy === 100 ? "#10b981" : "#f59e0b",
+                  }}
+                >
+                  {evalResults.passCount} of {evalResults.totalCount} Tests
+                  Passed ({evalResults.accuracy}%)
                 </h3>
                 <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.85rem" }}>
-                  Zero hallucinations recorded. Missing evidence correctly handled.
+                  Zero hallucinations recorded. Missing evidence correctly
+                  handled.
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "1rem",
+                }}
+              >
                 {evalResults.results.map((r, i) => (
                   <div
                     key={i}
@@ -351,20 +512,41 @@ export function RAGInterface() {
                           fontWeight: 700,
                           padding: "0.2rem 0.5rem",
                           borderRadius: "4px",
-                          background: r.passed ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+                          background: r.passed
+                            ? "rgba(16, 185, 129, 0.15)"
+                            : "rgba(239, 68, 68, 0.15)",
                           color: r.passed ? "#10b981" : "#ef4444",
                         }}
                       >
                         {r.passed ? "PASS" : "FAIL"}
                       </span>
                     </div>
-                    <strong style={{ display: "block", marginBottom: "0.35rem" }}>
+                    <strong
+                      style={{ display: "block", marginBottom: "0.35rem" }}
+                    >
                       &ldquo;{r.evalCase.query}&rdquo;
                     </strong>
-                    <div style={{ fontSize: "0.8rem", color: "var(--muted-foreground)" }}>
-                      <div>Expected: {r.evalCase.expectedDocId ?? "No Doc (Insufficient Evidence)"}</div>
-                      <div>Actual Retrieved: {r.actualDocId ?? "None (Correctly Refused)"}</div>
-                      <div style={{ marginTop: "0.25rem", color: r.passed ? "var(--foreground)" : "#ef4444" }}>
+                    <div
+                      style={{
+                        fontSize: "0.8rem",
+                        color: "var(--muted-foreground)",
+                      }}
+                    >
+                      <div>
+                        Expected:{" "}
+                        {r.evalCase.expectedDocId ??
+                          "No Doc (Insufficient Evidence)"}
+                      </div>
+                      <div>
+                        Actual Retrieved:{" "}
+                        {r.actualDocId ?? "None (Correctly Refused)"}
+                      </div>
+                      <div
+                        style={{
+                          marginTop: "0.25rem",
+                          color: r.passed ? "var(--foreground)" : "#ef4444",
+                        }}
+                      >
                         {r.notes}
                       </div>
                     </div>
@@ -380,11 +562,20 @@ export function RAGInterface() {
       {activeTab === "corpus" && (
         <div>
           <h2>Registered Policy Corpus ({policyCorpus.length} Documents)</h2>
-          <p style={{ color: "var(--muted-foreground)", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
-            Synthetic policy fixtures prepared with stable source IDs, version numbers, and chunk boundaries.
+          <p
+            style={{
+              color: "var(--muted-foreground)",
+              fontSize: "0.9rem",
+              marginBottom: "1.5rem",
+            }}
+          >
+            Synthetic policy fixtures prepared with stable source IDs, version
+            numbers, and chunk boundaries.
           </p>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+          >
             {policyCorpus.map((doc) => (
               <div
                 key={doc.id}
@@ -395,19 +586,42 @@ export function RAGInterface() {
                   background: "var(--card)",
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: "0.5rem",
+                  }}
+                >
                   <strong style={{ color: "var(--primary)" }}>
                     {doc.id}: {doc.title}
                   </strong>
-                  <span style={{ fontSize: "0.8rem", color: "var(--muted-foreground)" }}>
+                  <span
+                    style={{
+                      fontSize: "0.8rem",
+                      color: "var(--muted-foreground)",
+                    }}
+                  >
                     {doc.version} · {doc.date}
                   </span>
                 </div>
-                <p style={{ fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "0.75rem" }}>
+                <p
+                  style={{
+                    fontSize: "0.9rem",
+                    lineHeight: 1.6,
+                    marginBottom: "0.75rem",
+                  }}
+                >
                   {doc.content}
                 </p>
-                <div style={{ fontSize: "0.75rem", color: "var(--muted-foreground)" }}>
-                  Author: {doc.author} · Chunks indexed: {policyChunks.filter((c) => c.docId === doc.id).length}
+                <div
+                  style={{
+                    fontSize: "0.75rem",
+                    color: "var(--muted-foreground)",
+                  }}
+                >
+                  Author: {doc.author} · Chunks indexed:{" "}
+                  {policyChunks.filter((c) => c.docId === doc.id).length}
                 </div>
               </div>
             ))}

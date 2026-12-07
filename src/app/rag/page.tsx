@@ -26,10 +26,15 @@ export default function RAGPage() {
           unanswerable query resistance.
         </p>
         <p>
-          Current limits: retrieval uses TF-IDF keyword weighting, not learned
-          embeddings, and answers quote the best-matching source passage rather
-          than being written by a language model. Questions phrased with
-          different words than the policy text may be refused.
+          Architecture &amp; current limits: documents and chunk vectors are
+          persisted server-side in SQLite (<code>node:sqlite</code>) via{" "}
+          <code>/api/rag/*</code> with SHA-256 deduplicated imports, a
+          server-enforced admin token on <code>POST /api/rag/import</code>, and
+          per-IP rate limiting (30 req/min). Retrieval uses sparse TF-IDF term
+          vectors rather than dense neural embeddings (to fit within our 458 MB
+          droplet memory budget), and answers default to deterministic source
+          passage quoting unless a server-side <code>GEMINI_API_KEY</code> or{" "}
+          <code>GROQ_API_KEY</code> generation key is configured.
         </p>
       </PageIntro>
 
@@ -45,15 +50,24 @@ export default function RAGPage() {
         }}
       >
         <h3>System Architecture &amp; Verifiable Guarantees</h3>
-        <ul style={{ paddingLeft: "1.25rem", marginTop: "0.5rem", fontSize: "0.9rem", lineHeight: 1.7 }}>
+        <ul
+          style={{
+            paddingLeft: "1.25rem",
+            marginTop: "0.5rem",
+            fontSize: "0.9rem",
+            lineHeight: 1.7,
+          }}
+        >
           <li>
-            <strong>Deterministic Provenance:</strong> Every claim links back to a
-            stable chunk ID (e.g. <code>DOC-001-C01</code>) and parent document.
+            <strong>Deterministic Provenance:</strong> Every claim links back to
+            a stable chunk ID (e.g. <code>DOC-001-C01</code>) and parent
+            document.
           </li>
           <li>
-            <strong>Hallucination Resistance:</strong> Unanswerable queries (e.g.,
-            inquiring about meeting dates omitted from the corpus) trigger an
-            explicit insufficient-evidence fallback rather than speculative text.
+            <strong>Hallucination Resistance:</strong> Unanswerable queries
+            (e.g., inquiring about meeting dates omitted from the corpus)
+            trigger an explicit insufficient-evidence fallback rather than
+            speculative text.
           </li>
           <li>
             <strong>Zero-Leak Server Isolation:</strong> Content is parsed and
@@ -61,13 +75,12 @@ export default function RAGPage() {
             information to external unapproved APIs.
           </li>
           <li>
-            <strong>Automated Evaluation Suite:</strong> The 5-question benchmark
-            verifies exact-term, paraphrase, relationship, and negative-case
-            handling.
+            <strong>Automated Evaluation Suite:</strong> The 5-question
+            benchmark verifies exact-term, paraphrase, relationship, and
+            negative-case handling.
           </li>
         </ul>
       </div>
     </div>
   );
 }
-

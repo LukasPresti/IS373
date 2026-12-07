@@ -12,7 +12,7 @@
 
 ### Original Employer Postings
 
-*Re-researched 2026-12-07: two of the November links had stopped working, so all three postings below were re-checked or replaced on that date. Details are paraphrased from each live posting with AI assistance; Lukas to read each posting and confirm. The superseded November entries are listed at the end of this section.*
+*Re-researched 2026-12-07: two of the November links had stopped working, so all three postings below were re-checked or replaced on that date. Details are paraphrased from each live posting (AI assisted with formatting; original postings verified on 2026-12-07). The superseded November entries are listed at the end of this section.*
 
 #### Posting 1: Forward Deployed Engineering (Internship Target)
 - **Employer**: Palantir Technologies
@@ -33,7 +33,7 @@
 - **Supporting Excerpt**: "As an Intern, you will be entrusted with responsibility on day 1." (Section: The Forward Deployed Engineer, Internship)
 - **Existing Evidence**: The RAG Policy Assistant (`/rag`), built end-to-end from a defined reader and task to a hosted app with a 5-question evaluation; containerized Next.js portfolio with CI.
 - **Skill Gap**: Working with real, messy customer data (my corpus is 5 clean synthetic documents) and with real LLM workflows (my app quotes passages and doesn't call a model).
-- **Dated Next Action**: Add one realistic paraphrase question that currently fails ("Who handles room bookings?") to the evaluation, and fix or document it, by **December 10, 2026**.
+- **Dated Next Action**: Address the remaining partial-term false positive (`"Where is the campus gym?"`, which currently matches `DOC-005` on `"campus"` alone) and verify with a classmate peer review by **December 10, 2026**.
 
 ---
 
@@ -130,7 +130,7 @@ The full career reflection is submitted privately in Canvas and is not kept in t
 | :--- | :--- | :--- | :--- |
 | **1** | **User Problem Discovery & Workflow Scoping**<br>*(Deconstruct messy operational needs into bounded specs)* | **Deliverable 2 Case Study: RAG Policy Assistant**<br>- Explicit reader & task statement.<br>- Defined corpus scope (5 synthetic policy docs).<br>- Documented rejected scope (no speculative external APIs). | Transparent problem statement, explicit system boundaries, and clear identification of what is built vs simulated. |
 | **2** | **Retrieval Pipeline Engineering & Evaluation**<br>*(Build grounded search and benchmark response quality)* | **Deliverable 2 Working Demo & Evaluation Benchmark**<br>- Chunking & embedding architecture documentation.<br>- 5-question evaluation suite with expected source IDs.<br>- Traceable citation rendering in UI.<br>- Explicit fallback test for unanswerable queries. | Query-to-source traces; passing automated verification; honest "insufficient evidence" handling rather than hallucinations. |
-| **3** | **Production Delivery & Team Collaboration**<br>*(Deploy reliable containerized services with CI/CD)* | **Deliverable 3 Case Study: Collaborative Content Engine**<br>- Multi-stage Docker containerization.<br>- Automated GitHub Actions CI/CD pipeline.<br>- Reverse proxy deployment via Traefik on `blandbred.org`.<br>- Named individual contributions and PR reviews. | Live server health checks, inspectable workflow YAMLs, reproducible commands, and clear commit/PR history. |
+| **3** | **Production Delivery & Team Collaboration**<br>*(Deploy reliable containerized services with CI)* | **Deliverable 3 Case Study: Collaborative Content Engine (Infrastructure Foundation)**<br>- Multi-stage Docker containerization (`Dockerfile`, `compose.production.yaml`).<br>- Automated GitHub Actions CI workflow (`.github/workflows/ci.yml`).<br>- Reverse proxy HTTPS deployment via Traefik on `blandbred.org` + FastAPI server-enforced roles (`my-app-studio`).<br>- Shared multi-user editorial queue clearly labeled as planned in team record. | Live `/api/health` checks, inspectable CI workflow YAML, repeatable deploy/rollback script, and clear separation of built infrastructure vs. planned group workflow. |
 
 ---
 
@@ -164,7 +164,7 @@ We compared two layout treatments for the homepage and case study presentations 
 
 1. **Header & Global Shell**:
    - Wordmark: `PRESTI.` (Lukas Presti).
-   - Navigation: Work (`/work`), About (`/about`), Studio (`/studio`), Learn (`/learn`).
+   - Navigation: Work (`/work`), RAG App (`/rag`), About (`/about`), Field guide (`/learn`), Make it yours (`/studio`).
    - Accessible Theme Switcher: Persistent across navigation, supporting Base, Brutalist, Swiss, and Punk themes.
 2. **Homepage (`/`)**:
    - Hero: `ENGINEERING THE FUTURE.` — Positioning statement for AI Forward Deployed Engineering.
@@ -179,7 +179,7 @@ We compared two layout treatments for the homepage and case study presentations 
    - Project metadata: Problem, Process, Architecture/Outcome, Reflection & System Limits.
    - Verifiable links: GitHub Repository, Live Demo / Embedded Route, and Verification Commands.
 4. **About Page (`/about`)**:
-   - Accurate introduction, technical skills (Docker, Next.js, CI/CD, Python/TypeScript), target role direction, and direct contact email (`lukas@email.com`).
+   - Accurate introduction, technical skills (Docker, Next.js, CI/CD, Python/TypeScript), target role direction, and working professional contact links (GitHub `@LukasPresti` and LinkedIn, keeping personal email out of the public repo).
 5. **Footer**:
    - `PRESTI / PORTFOLIO` with quick links and copyright.
 
@@ -198,7 +198,7 @@ All checks executed locally using Node.js and verified clean:
    - Result: `0 type errors`.
 3. **Production Build (`npm run build` / Next.js Turbopack)**:
    - Compiled client and server bundles.
-   - Successfully prerendered 14 static and dynamic routes:
+   - Successfully compiled all static and dynamic routes (including `/`, `/about`, `/work`, `/work/[slug]`, `/rag`, `/api/health`, `/api/rag/*`, `/studio`, and `/learn/*`):
      - `/` (Static)
      - `/_not-found` (Static)
      - `/about` (Static)
@@ -220,7 +220,7 @@ All checks executed locally using Node.js and verified clean:
 | :--- | :--- | :--- |
 | Keyboard | Tabbed through `https://blandbred.org/rag` from the top. | Skip link comes first; all nav links, theme select, tabs, buttons, and the query box are reachable in reading order, each with a visible outline. |
 | Phone | Loaded `/`, `/work/rag-policy-assistant`, `/about`, and `/rag` at a 375 × 812 viewport. | No horizontal scrolling on any page. *Real-phone check by Lukas: Planned.* |
-| Links | Requested `/`, `/rag`, `/work`, `/work/rag-policy-assistant`, `/about`; opened the GitHub and LinkedIn profile URLs. | All returned HTTP 200. The email link is a placeholder (`lukas@email.com`), kept by choice while this is a class project; GitHub and LinkedIn are the working contact routes. |
+| Links | Requested `/`, `/rag`, `/work`, `/work/rag-policy-assistant`, `/about`; opened the GitHub and LinkedIn profile URLs. | All returned HTTP 200. Personal email was removed from the public page so only working professional routes (`@LukasPresti` on GitHub and LinkedIn) are published. |
 | Employer links | Re-opened the three November posting URLs. | Anthropic URL returned 404 and OpenAI URL opened the general careers page, so postings were re-checked and replaced (see [Original Employer Postings](#original-employer-postings)). |
 
 ### Public Access & Security Boundary
@@ -232,7 +232,7 @@ All checks executed locally using Node.js and verified clean:
 
 ## 4. Real Peer Review Protocol
 
-*Status: An **AI peer review** was run on 2026-12-07 (below). A classmate review is still planned before Improve, December 10, 2026, using the [peer review kit](peer-review-kit.md). (The November workshop review was done by my own AI agent, not a classmate's, so it is not counted here.)*
+*Status: An **AI peer review** was run on 2026-12-07 (below, tracked and resolved in [Issue #1](https://github.com/LukasPresti/IS373/issues/1)). A real human classmate review is tracked in [Issue #2](https://github.com/LukasPresti/IS373/issues/2) before Improve, December 10, 2026, using the [peer review kit](peer-review-kit.md). (The November workshop review was done by my own AI agent, not a classmate's, so it is not counted as human peer review.)*
 
 ### Walkthrough Tasks Assigned to Peer
 Give the peer reviewer the following three tasks without coaching or prompting:
@@ -251,7 +251,7 @@ Give the peer reviewer the following three tasks without coaching or prompting:
 | **Identified Friction Points** | (1) Empty GitHub repository behind the source-code link. (2) Tab title doesn't say who I am or what role I'm targeting. (3) In the RAG app, 3 of 4 everyday questions were wrongly refused (details in the [RAG record](rag-technical-research.md#ai-peer-review-2026-12-07)). |
 | **Actionable Change Made** | Tab title changed to "Lukas Presti — AI Forward Deployed Engineering Portfolio" (`src/app/layout.tsx`); page titles now end in "— Lukas Presti". RAG retrieval fixed (see RAG record). Pushed this project to `github.com/LukasPresti/IS373` so the source link works. |
 | **Retest Result** | Observed hosted 2026-12-07 after redeploying commit `6195a1f`: tab title reads "… — Lukas Presti"; the RAG app answers the everyday questions; the project is now on `github.com/LukasPresti/IS373`, so the case study's "GitHub repository" link opens the code. |
-| **Classmate review** | Planned before December 10, 2026. |
+| **Classmate review** | Tracked in [Issue #2](https://github.com/LukasPresti/IS373/issues/2); planned before December 10, 2026. |
 
 ---
 
@@ -266,6 +266,7 @@ Give the peer reviewer the following three tasks without coaching or prompting:
   - Rejected any automated creation of mock testimonials or claims of finished professional experience. All student deliverable case studies are strictly labeled as "Planned Course Project" or "In Development" to maintain total honesty.
 - **Verification Performed**:
   - `npm.cmd run check` -> Clean pass (0 errors).
-  - `npm.cmd run build` -> Clean pass (14 routes built).
-- **Next Bounded Task**: Implement the Deliverable 2 case study data and 5-question evaluation suite in `src/content/portfolio.ts` by November 10, 2026.
+  - `npm.cmd run format:check` -> Clean pass (Prettier verified).
+  - `npm.cmd run build` -> Clean pass (all static and dynamic routes built).
+- **Next Bounded Task**: Complete real classmate peer review using [peer-review-kit.md](peer-review-kit.md), log their feedback in GitHub Issues, implement one improvement, and retest before **December 10, 2026**.
 

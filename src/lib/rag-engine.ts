@@ -65,7 +65,8 @@ export function retrieve(query: string, topK: number = 3): RetrievalResult[] {
       if (chunkTermCounts[qt]) {
         // TF-IDF inspired score
         const tf = chunkTermCounts[qt] / chunk.terms.length;
-        const idf = Math.log((totalChunks + 1) / ((docFrequency[qt] || 0) + 1)) + 1;
+        const idf =
+          Math.log((totalChunks + 1) / ((docFrequency[qt] || 0) + 1)) + 1;
         score += tf * idf;
       }
     }
@@ -97,12 +98,23 @@ export function answerQuery(query: string): RAGAnswer {
     const qTerms = tokenize(query);
     const chunkTermSet = new Set(topMatch.chunk.terms);
     // A question word counts as matched if it, or one of its synonyms, is in the chunk
-    const matchedCount = qTerms.filter((qt) => tokenizeQuery(qt).some((t) => chunkTermSet.has(t))).length;
+    const matchedCount = qTerms.filter((qt) =>
+      tokenizeQuery(qt).some((t) => chunkTermSet.has(t)),
+    ).length;
     const termCoverage = qTerms.length > 0 ? matchedCount / qTerms.length : 0;
 
-    const temporalTerms = new Set(["date", "time", "scheduled", "schedule", "when", "calendar"]);
+    const temporalTerms = new Set([
+      "date",
+      "time",
+      "scheduled",
+      "schedule",
+      "when",
+      "calendar",
+    ]);
     const queryHasTemporal = qTerms.some((t) => temporalTerms.has(t));
-    const chunkHasTemporal = topMatch.chunk.terms.some((t) => temporalTerms.has(t));
+    const chunkHasTemporal = topMatch.chunk.terms.some((t) =>
+      temporalTerms.has(t),
+    );
     const temporalMismatch = queryHasTemporal && !chunkHasTemporal;
 
     // Require at least half of the question's meaningful words in the passage (raised from 35% on 2026-12-07)
@@ -139,9 +151,14 @@ export function answerQuery(query: string): RAGAnswer {
   // When the runner-up passage comes from the same document, quote it too: a policy rule can
   // span two neighbouring chunks (e.g. DOC-003 names the offence in C01 and where to get help in C02).
   const sameDocFollowUp =
-    !!retrieved[1] && retrieved[1].chunk.docId === bestChunk.docId && retrieved[1].score >= MIN_SCORE_THRESHOLD;
+    !!retrieved[1] &&
+    retrieved[1].chunk.docId === bestChunk.docId &&
+    retrieved[1].score >= MIN_SCORE_THRESHOLD;
 
-  if (retrieved[1] && (retrieved[1].score >= MIN_SCORE_THRESHOLD * 1.2 || sameDocFollowUp)) {
+  if (
+    retrieved[1] &&
+    (retrieved[1].score >= MIN_SCORE_THRESHOLD * 1.2 || sameDocFollowUp)
+  ) {
     citations.push({
       docId: retrieved[1].chunk.docId,
       docTitle: retrieved[1].chunk.docTitle,

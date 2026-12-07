@@ -14,7 +14,9 @@ This is the portfolio and RAG app development phase of IS373. The working app is
 | --- | --- |
 | `src/content/portfolio.ts` | Profile text, project records, and status definitions |
 | `src/content/rag-corpus.ts` | 5 synthetic policy documents, chunk tokenizer, and 5 evaluation test cases |
-| `src/lib/rag-engine.ts` | TF-IDF vector retrieval engine, grounded answer generation, and evaluation runner |
+| `src/lib/rag-engine.ts` | Shared TF-IDF vector retrieval engine, grounded answer synthesis, and client fallback |
+| `src/lib/rag-sqlite-store.ts` | Server-side `node:sqlite` persistent store, SHA-256 deduplicated import, admin auth check, and optional Gemini/Groq adapter |
+| `src/app/api/rag/*` | Server Route Handlers (`corpus`, `query` with 30/min rate limit, `eval`, and `import` with `403` admin guard) |
 | `src/components/rag-interface.tsx` | Interactive tabbed RAG interface (Chat, 5-Query Eval Bench, Corpus Inspector) |
 | `src/app/rag/page.tsx` | Dedicated route for Deliverable 2 RAG Application |
 | `src/app/page.tsx` | Homepage message and selected work with dynamic status badges |
@@ -73,7 +75,8 @@ Checks run and results:
 - Checks: npm run check and npm run build passed (17 routes); project 2 tests 8/8; hosted keyboard and 375px phone checks on blandbred.org passed.
 - Playwright suite not run: its Chromium build is not installed on this machine (npx playwright install needed).
 - AI peer review (Claude) found everyday RAG questions wrongly refused; retrieval now stems words, drops filler, maps "book"→"reservation", uses cutoff 0.10 and 50% word coverage, and quotes a same-document follow-up chunk (both engines). Everyday-wording tests added to project 2/tests/rag.test.js. Site title now "Lukas Presti — AI Forward Deployed Engineering Portfolio".
-- Pushed to github.com/LukasPresti/IS373 (git remote "lukas"); blandbred.org redeployed at 6195a1f (steps in docs/rag-technical-research.md). Still to do: classmate review before Dec 10.
+- Added server-side SQLite RAG persistence (`src/lib/rag-sqlite-store.ts`), `/api/rag/*` Route Handlers (`corpus`, `query` with 30/min IP rate limit, `eval`, and `import` with `403` admin bearer-token guard), inline system diagram & stored chunk JSON in `docs/rag-technical-research.md`, Research Review Index in `README.md`, aligned Deliverable 3 case study wording, fixed Prettier formatting for GitHub Actions CI, and created GitHub Issues #1 and #2.
+- Pushed to github.com/LukasPresti/IS373 (git remote "lukas") and redeployed blandbred.org with persistent `/app/data/rag.sqlite` volume. Still to do: real human classmate review in Issue #2 before Dec 10.
 Known limitations / checks not run:
 - Full browser suite requires local dev server on port 3100.
 Next bounded task: Review submission text for Canvas stage reviews and deploy container to DigitalOcean droplet.

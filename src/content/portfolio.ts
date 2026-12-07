@@ -20,7 +20,7 @@ export const portfolio = {
   role: "AI Forward Deployed Engineer",
   intro:
     "I bridge complex AI capabilities and enterprise workflows by building reliable, evaluated retrieval systems and containerized web applications. Focused on grounded data pipelines, automated CI/CD testing, and transparent user interfaces.",
-  email: "lukas@email.com",
+  email: "",
   github: "https://github.com/LukasPresti",
   linkedin: "https://linkedin.com/in/lukaspresti",
 };
@@ -32,15 +32,16 @@ export const projects: ProjectRecord[] = [
     discipline: "AI Engineering / Retrieval Systems",
     status: "Deliverable 2 — Working RAG Application",
     image: "/styles/digital.svg",
-    imageAlt: "Digital vector grid and algorithmic network illustration representing semantic search",
+    imageAlt:
+      "Digital vector grid and algorithmic network illustration representing semantic search",
     summary:
       "A retrieval-augmented question-answering assistant grounded in institutional policy documents with traceable citations and automated evaluation.",
     problem:
       "Students and staff need direct, verifiable answers to campus policies without suffering hallucinations or manually hunting through dense PDF documents. Naive LLM prompts frequently invent rules or cite non-existent committees.",
     process:
-      "Authored 5 synthetic policy documents (membership, event hosting, code of conduct, committee responsibilities, and directory). Designed a chunking pipeline splitting text into paragraph units with stable source IDs. Built TF-IDF keyword-weighted retrieval (a lightweight stand-in for embedding search) with chunk-level citations, a refusal guard for unsupported questions, and an unanswerable-query benchmark. Answers quote the retrieved passage; no language model is called yet.",
+      "Authored 5 synthetic policy documents (membership, event hosting, code of conduct, committee responsibilities, and directory). Designed a chunking pipeline splitting text into paragraph units with stable source IDs. Built a persistent SQLite-backed retrieval API (/api/rag/*) using normalized TF-IDF cosine vectors, server-enforced admin import authorization, request rate limiting, chunk-level citations, a refusal guard for unsupported questions, and an optional Gemini/Groq generation adapter (defaulting to deterministic passage quoting when no external API key is set).",
     outcome:
-      "Working Deliverable 2 application running at /rag. Features an automated 5-question evaluation bench testing ground-truth recall and an explicit 'insufficient evidence' fallback when questions fall outside the corpus (100% test pass rate).",
+      "Working Deliverable 2 application running at /rag with server-side SQLite persistence. Features an automated 5-question evaluation bench testing ground-truth recall, idempotent repeat-import verification, and an explicit 'insufficient evidence' fallback when questions fall outside the corpus (5/5 benchmark pass rate).",
     reflection:
       "How do chunk boundary overlaps affect context preservation, and what server-side safeguards prevent unauthorized document ingestion?",
     repoUrl: "https://github.com/LukasPresti/IS373",
@@ -50,21 +51,22 @@ export const projects: ProjectRecord[] = [
     slug: "collaborative-content-engine",
     title: "Collaborative Content Engine",
     discipline: "Platform Engineering / Team Delivery",
-    status: "Deliverable 3 — Shared Team System (Built & Deployed)",
+    status: "Deliverable 3 — Infrastructure Built (Team Queue Planned)",
     image: "/styles/neo.svg",
-    imageAlt: "Modular architectural composition representing distributed team systems",
+    imageAlt:
+      "Modular architectural composition representing distributed team systems",
     summary:
-      "A multi-user editorial publishing workflow with server-enforced role permissions and containerized CI/CD delivery.",
+      "Containerized hosting, automated CI checks, and reverse-proxy infrastructure supporting a planned multi-user editorial publishing workflow.",
     problem:
-      "Student publishing teams need a shared content workflow where contributing writers can stage drafts, but only designated reviewers can approve and publish live changes to production.",
+      "Student publishing teams need a shared content workflow where contributing writers can stage drafts, while designated reviewers approve and publish verified briefings to production.",
     process:
-      "Collaborative architecture design with distinct student ownership. Lukas Presti's contribution: Docker containerization, multi-stage production builds, automated GitHub Actions CI/CD pipeline, and Traefik reverse proxy orchestration on blandbred.org.",
+      "Collaborative architecture design with distinct student ownership. Lukas Presti's implemented contribution: multi-stage Docker containerization, GitHub Actions CI verification (.github/workflows/ci.yml), repeatable bundle deployment with image rollback, and Traefik HTTPS reverse proxy orchestration on blandbred.org (plus standalone FastAPI server-enforced accounts/roles foundation in my-app-studio).",
     outcome:
-      "Shipped Deliverable 3 system running on DigitalOcean. Enforces server-side authentication, automated lint/type/test gates on pull requests, and persistent data storage with health-check monitoring.",
+      "Infrastructure foundation live on DigitalOcean behind Traefik HTTPS with /api/health monitoring and automated lint/type/format/Playwright/container smoke checks in GitHub Actions. Shared multi-user editorial queue integration is planned in the separate team deliverable.",
     reflection:
       "Where is the clean boundary between client-side optimistic UI updates and server-enforced security invariants during simultaneous edits?",
     repoUrl: "https://github.com/LukasPresti/IS373",
-    demoUrl: "https://blandbred.org",
+    demoUrl: "https://blandbred.org/api/health",
   },
   {
     slug: "campus-compass",
