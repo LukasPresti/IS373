@@ -249,8 +249,8 @@ Give the peer reviewer the following three tasks without coaching or prompting:
 | **Task 2 Observation** | Opened the Grounded RAG Policy Assistant case study and its live demo; the evaluation tab shows "5 of 5 Tests Passed". |
 | **Task 3 Observation** | Demo link (`/rag`) works. The "GitHub repository" link goes to `github.com/LukasPresti/IS373`, which is an **empty repository**, so the source can't be inspected. |
 | **Identified Friction Points** | (1) Empty GitHub repository behind the source-code link. (2) Tab title doesn't say who I am or what role I'm targeting. (3) In the RAG app, 3 of 4 everyday questions were wrongly refused (details in the [RAG record](rag-technical-research.md#ai-peer-review-2026-12-07)). |
-| **Actionable Change Made** | Tab title changed to "Lukas Presti — AI Forward Deployed Engineering Portfolio" (`src/app/layout.tsx`); page titles now end in "— Lukas Presti". RAG retrieval fixed (see RAG record). **Planned:** push this project to `github.com/LukasPresti/IS373` so the source link works. |
-| **Retest Result** | Observed locally 2026-12-07 (production build): new tab title shows; RAG everyday questions answered (15/15 on the wider question set). Hosted retest and the GitHub link retest are pending the redeploy and push. |
+| **Actionable Change Made** | Tab title changed to "Lukas Presti — AI Forward Deployed Engineering Portfolio" (`src/app/layout.tsx`); page titles now end in "— Lukas Presti". RAG retrieval fixed (see RAG record). Pushed this project to `github.com/LukasPresti/IS373` so the source link works. |
+| **Retest Result** | Observed hosted 2026-12-07 after redeploying commit `6195a1f`: tab title reads "… — Lukas Presti"; the RAG app answers the everyday questions; the project is now on `github.com/LukasPresti/IS373`, so the case study's "GitHub repository" link opens the code. |
 | **Classmate review** | Planned before December 10, 2026. |
 
 ---

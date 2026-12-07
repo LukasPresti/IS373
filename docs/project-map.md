@@ -73,7 +73,7 @@ Checks run and results:
 - Checks: npm run check and npm run build passed (17 routes); project 2 tests 8/8; hosted keyboard and 375px phone checks on blandbred.org passed.
 - Playwright suite not run: its Chromium build is not installed on this machine (npx playwright install needed).
 - AI peer review (Claude) found everyday RAG questions wrongly refused; retrieval now stems words, drops filler, maps "book"→"reservation", uses cutoff 0.10 and 50% word coverage, and quotes a same-document follow-up chunk (both engines). Everyday-wording tests added to project 2/tests/rag.test.js. Site title now "Lukas Presti — AI Forward Deployed Engineering Portfolio".
-- Not yet done: redeploy blandbred.org; push this repo to github.com/LukasPresti/IS373 (currently empty); classmate review before Dec 10.
+- Pushed to github.com/LukasPresti/IS373 (git remote "lukas"); blandbred.org redeployed at 6195a1f (steps in docs/rag-technical-research.md). Still to do: classmate review before Dec 10.
 Known limitations / checks not run:
 - Full browser suite requires local dev server on port 3100.
 Next bounded task: Review submission text for Canvas stage reviews and deploy container to DigitalOcean droplet.
