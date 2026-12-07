@@ -81,3 +81,41 @@ test("Full Benchmark Suite Execution (100% Passing)", () => {
   assert.strictEqual(benchmark.accuracy_percentage, 100);
 });
 
+
+// Added 2026-12-07 after the AI review found everyday questions being refused.
+test("Everyday wording: answerable questions are answered from the right document", () => {
+  const rag = new RAGCore();
+  const cases = [
+    ["Who handles room bookings?", ["DOC-002", "DOC-004"]],
+    ["Who do I talk to if someone in my club is bullying me?", ["DOC-003", "DOC-005"]],
+    ["How much are club dues?", ["DOC-001"]],
+    ["Where is IT support?", ["DOC-005"]],
+    ["How far ahead do I need to book a room for an event?", ["DOC-002"]],
+  ];
+  for (const [q, docs] of cases) {
+    const result = rag.query(q);
+    assert.strictEqual(result.status, "grounded", `Should answer: ${q}`);
+    assert.ok(docs.includes(result.citations[0].doc_id), `Wrong source for: ${q}`);
+  }
+});
+
+test("Everyday wording: questions the corpus can't answer are still refused", () => {
+  const rag = new RAGCore();
+  const questions = [
+    "What is the club president's phone number?",
+    "What is the student club president's phone number?",
+    "What is the parking fee on campus?",
+    "Who won the student election last year?",
+    "Can I bring my dog to class?",
+    "What is the GPA requirement to join a club?",
+    "How do I reset my email password?",
+    "What time does the library close?",
+    "Can clubs sell alcohol at events?",
+    "How many members does a club need to register?",
+  ];
+  for (const q of questions) {
+    assert.strictEqual(rag.query(q).status, "insufficient_evidence", `Should refuse: ${q}`);
+  }
+});
+
+test.todo("Known limit: 'Where is the campus gym?' is answered from DOC-005 because 'campus' alone matches half the question");

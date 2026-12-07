@@ -1,6 +1,7 @@
 import {
   policyChunks,
   tokenize,
+  tokenizeQuery,
   Chunk,
   evaluationSuite,
   EvalCase,
@@ -48,7 +49,7 @@ for (const chunk of policyChunks) {
 
 // Retrieve top relevant chunks for a given query
 export function retrieve(query: string, topK: number = 3): RetrievalResult[] {
-  const qTerms = tokenize(query);
+  const qTerms = tokenizeQuery(query);
   if (qTerms.length === 0) return [];
 
   const results: RetrievalResult[] = [];
@@ -85,7 +86,8 @@ export function answerQuery(query: string): RAGAnswer {
   const retrieved = retrieve(query, 3);
 
   // Minimum threshold to consider evidence grounded
-  const MIN_SCORE_THRESHOLD = 0.12;
+  // Lowered from 0.12 on 2026-12-07: short everyday questions ("How much are club dues?") scored ~0.10 and were refused
+  const MIN_SCORE_THRESHOLD = 0.1;
 
   // Check if no retrieved chunks or top score is below threshold
   const topMatch = retrieved[0];
@@ -94,7 +96,8 @@ export function answerQuery(query: string): RAGAnswer {
   if (topMatch && topMatch.score >= MIN_SCORE_THRESHOLD) {
     const qTerms = tokenize(query);
     const chunkTermSet = new Set(topMatch.chunk.terms);
-    const matchedCount = qTerms.filter((qt) => chunkTermSet.has(qt)).length;
+    // A question word counts as matched if it, or one of its synonyms, is in the chunk
+    const matchedCount = qTerms.filter((qt) => tokenizeQuery(qt).some((t) => chunkTermSet.has(t))).length;
     const termCoverage = qTerms.length > 0 ? matchedCount / qTerms.length : 0;
 
     const temporalTerms = new Set(["date", "time", "scheduled", "schedule", "when", "calendar"]);
@@ -102,7 +105,8 @@ export function answerQuery(query: string): RAGAnswer {
     const chunkHasTemporal = topMatch.chunk.terms.some((t) => temporalTerms.has(t));
     const temporalMismatch = queryHasTemporal && !chunkHasTemporal;
 
-    hasSufficientEvidence = termCoverage >= 0.35 && !temporalMismatch;
+    // Require at least half of the question's meaningful words in the passage (raised from 35% on 2026-12-07)
+    hasSufficientEvidence = termCoverage >= 0.5 && !temporalMismatch;
   }
 
   const latencyMs = Date.now() - startTime;
@@ -132,7 +136,12 @@ export function answerQuery(query: string): RAGAnswer {
   ];
 
   // If second chunk also has high confidence from same or related doc, add as secondary citation
-  if (retrieved[1] && retrieved[1].score >= MIN_SCORE_THRESHOLD * 1.2) {
+  // When the runner-up passage comes from the same document, quote it too: a policy rule can
+  // span two neighbouring chunks (e.g. DOC-003 names the offence in C01 and where to get help in C02).
+  const sameDocFollowUp =
+    !!retrieved[1] && retrieved[1].chunk.docId === bestChunk.docId && retrieved[1].score >= MIN_SCORE_THRESHOLD;
+
+  if (retrieved[1] && (retrieved[1].score >= MIN_SCORE_THRESHOLD * 1.2 || sameDocFollowUp)) {
     citations.push({
       docId: retrieved[1].chunk.docId,
       docTitle: retrieved[1].chunk.docTitle,
@@ -143,7 +152,9 @@ export function answerQuery(query: string): RAGAnswer {
   }
 
   // Grounded answer formulation based on verified source text
-  const answer = `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text}`;
+  const answer = sameDocFollowUp
+    ? `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text} ${retrieved[1].chunk.text}`
+    : `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text}`;
 
   return {
     query,

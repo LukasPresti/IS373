@@ -4,7 +4,7 @@ import { Header } from "@/components/header";
 import { defaultTheme, themes, themeStorageKey } from "@/lib/themes";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: { default: "Lukas — Build something yours.", template: "%s — Lukas" },
+  title: { default: "Lukas Presti — AI Forward Deployed Engineering Portfolio", template: "%s — Lukas Presti" },
   description:
     "A student portfolio starter and field guide to design, persuasion, and brand identity.",
 };

@@ -12,6 +12,7 @@ export default defineConfig([
     "is373-ci-cd/**",
     "hosting/**",
     "my-server-studio2/**",
+    "my-app-studio/**",
     "project 2/**",
     "project-2/**",
     "scripts/**",

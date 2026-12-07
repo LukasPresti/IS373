@@ -8,15 +8,36 @@ const BENCHMARK_PATH = path.join(CORPUS_DIR, "evaluation-benchmark.json");
 const STOP_WORDS = new Set([
   "a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "of", "with", "is", "are", "was", "were",
   "be", "by", "that", "this", "it", "as", "from", "all", "any", "must", "may", "can", "through", "per",
-  "both", "but", "do", "not", "have", "has", "who", "which", "what", "where", "when", "how"
+  "both", "but", "do", "not", "have", "has", "who", "which", "what", "where", "when", "how",
+  // Conversational filler that carries no policy meaning
+  "does", "did", "get", "need", "much", "many", "far", "you", "your", "our", "someone", "talk", "about", "there", "they", "them", "their"
 ]);
+
+// Light stemming so "bookings", "booking", and "book" (or "meetings" and "meeting") match.
+function stem(word) {
+  if (word.length > 5 && word.endsWith("ings")) return word.slice(0, -4);
+  if (word.length > 4 && word.endsWith("ing")) return word.slice(0, -3);
+  if (word.length > 4 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
+  return word;
+}
+
+// Everyday words mapped to the wording the policies use (applied to questions only).
+const SYNONYMS = {
+  book: ["reservation"],
+  ahead: ["advance", "prior"],
+};
 
 function tokenize(text) {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length > 2 && !STOP_WORDS.has(w));
+    .filter((w) => w.length > 2 && !STOP_WORDS.has(w))
+    .map(stem);
+}
+
+function tokenizeQuery(text) {
+  return tokenize(text).flatMap((t) => [t, ...(SYNONYMS[t] || []).map(stem)]);
 }
 
 class RAGCore {
@@ -118,7 +139,7 @@ class RAGCore {
   }
 
   retrieve(query, topK = 3) {
-    const qTerms = tokenize(query);
+    const qTerms = tokenizeQuery(query);
     if (qTerms.length === 0) return [];
 
     const results = [];
@@ -151,7 +172,8 @@ class RAGCore {
     const startTime = Date.now();
     const qTerms = tokenize(userQuery);
     const retrieved = this.retrieve(userQuery, 3);
-    const MIN_THRESHOLD = 0.12;
+    // Lowered from 0.12 on 2026-12-07: short everyday questions scored ~0.10 and were refused
+    const MIN_THRESHOLD = 0.1;
 
     const topMatch = retrieved[0];
 
@@ -159,7 +181,8 @@ class RAGCore {
     let hasSufficientEvidence = false;
     if (topMatch && topMatch.score >= MIN_THRESHOLD) {
       const chunkTermSet = new Set(topMatch.chunk.terms);
-      const matchedCount = qTerms.filter((qt) => chunkTermSet.has(qt)).length;
+      // A question word counts as matched if it, or one of its synonyms, is in the chunk
+      const matchedCount = qTerms.filter((qt) => tokenizeQuery(qt).some((t) => chunkTermSet.has(t))).length;
       const termCoverage = matchedCount / qTerms.length;
 
       // Detect temporal inquiries (date, time, schedule, when)
@@ -168,8 +191,9 @@ class RAGCore {
       const chunkHasTemporal = topMatch.chunk.terms.some((t) => temporalTerms.has(t));
       const temporalMismatch = queryHasTemporal && !chunkHasTemporal;
 
-      // Require sufficient term coverage (at least 35% of query terms) and absence of unanswered temporal intent
-      hasSufficientEvidence = termCoverage >= 0.35 && !temporalMismatch;
+      // Require at least half of the question's meaningful words in the passage (raised from 35% on 2026-12-07)
+      // and no unanswered date/time request
+      hasSufficientEvidence = termCoverage >= 0.5 && !temporalMismatch;
     }
 
     const latencyMs = Date.now() - startTime;
@@ -203,7 +227,12 @@ class RAGCore {
       },
     ];
 
-    if (retrieved[1] && retrieved[1].score >= MIN_THRESHOLD * 1.2) {
+    // When the runner-up passage comes from the same document, quote it too: a policy rule can
+    // span two neighbouring chunks (e.g. DOC-003 names the offence in C01 and where to get help in C02).
+    const sameDocFollowUp =
+      retrieved[1] && retrieved[1].chunk.docId === bestChunk.docId && retrieved[1].score >= MIN_THRESHOLD;
+
+    if (retrieved[1] && (retrieved[1].score >= MIN_THRESHOLD * 1.2 || sameDocFollowUp)) {
       citations.push({
         doc_id: retrieved[1].chunk.docId,
         doc_title: retrieved[1].chunk.docTitle,
@@ -213,7 +242,9 @@ class RAGCore {
       });
     }
 
-    const answer = `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text}`;
+    const answer = sameDocFollowUp
+      ? `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text} ${retrieved[1].chunk.text}`
+      : `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text}`;
 
     return {
       query: userQuery,
@@ -285,4 +316,4 @@ class RAGCore {
   }
 }
 
-module.exports = { RAGCore, tokenize };
+module.exports = { RAGCore, tokenize, tokenizeQuery };

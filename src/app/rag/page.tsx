@@ -20,10 +20,16 @@ export default function RAGPage() {
       >
         <p>
           A retrieval-augmented generation (RAG) system answering campus policy
-          questions grounded in five verified synthetic documents. Includes
-          traceable chunk retrieval, citation highlights, and an automated
-          evaluation suite testing ground-truth recall and unanswerable query
-          resistance.
+          questions grounded in five synthetic (made-up, permitted) policy
+          documents. Includes traceable chunk retrieval, citation highlights,
+          and an automated evaluation suite testing ground-truth recall and
+          unanswerable query resistance.
+        </p>
+        <p>
+          Current limits: retrieval uses TF-IDF keyword weighting, not learned
+          embeddings, and answers quote the best-matching source passage rather
+          than being written by a language model. Questions phrased with
+          different words than the policy text may be refused.
         </p>
       </PageIntro>
 

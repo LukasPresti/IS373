@@ -20,3 +20,6 @@ is373-ci-cd/
 my-server-studio2/
 deploy-bundle.tar.gz
 
+
+# Private Canvas draft (keep out of the public repo)
+docs/canvas-submission-draft.md

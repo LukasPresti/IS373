@@ -69,15 +69,36 @@ export const policyCorpus: PolicyDocument[] = [
 const stopWords = new Set([
   "a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "of", "with", "is", "are", "was", "were",
   "be", "by", "that", "this", "it", "as", "from", "at", "all", "any", "must", "may", "can", "through",
-  "per", "per", "both", "but", "do", "not", "have", "has", "who", "which", "what", "where", "when", "how"
+  "per", "per", "both", "but", "do", "not", "have", "has", "who", "which", "what", "where", "when", "how",
+  // Conversational filler that carries no policy meaning
+  "does", "did", "get", "need", "much", "many", "far", "you", "your", "our", "someone", "talk", "about", "there", "they", "them", "their",
 ]);
+
+// Light stemming so "bookings", "booking", and "book" (or "meetings" and "meeting") match.
+function stem(word: string): string {
+  if (word.length > 5 && word.endsWith("ings")) return word.slice(0, -4);
+  if (word.length > 4 && word.endsWith("ing")) return word.slice(0, -3);
+  if (word.length > 4 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
+  return word;
+}
+
+// Everyday words mapped to the wording the policies use (applied to questions only).
+const synonyms: Record<string, string[]> = {
+  book: ["reservation"],
+  ahead: ["advance", "prior"],
+};
 
 export function tokenize(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length > 2 && !stopWords.has(w));
+    .filter((w) => w.length > 2 && !stopWords.has(w))
+    .map(stem);
+}
+
+export function tokenizeQuery(text: string): string[] {
+  return tokenize(text).flatMap((t) => [t, ...(synonyms[t] ?? []).map(stem)]);
 }
 
 // Generate chunk units from corpus

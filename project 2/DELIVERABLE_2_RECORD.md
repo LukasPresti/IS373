@@ -1,5 +1,7 @@
 # 2. Individual RAG app + technical research
 
+> **Correction note (2026-12-07):** The main, up-to-date record is [docs/rag-technical-research.md](../docs/rag-technical-research.md). This file covers the standalone local service (`http://localhost:3002`, not hosted). Retrieval here is TF-IDF keyword weighting, and answers quote the top passage; no embedding model or language model is used. The walkthrough below was run by my own AI agent, not a classmate; a real peer review is planned before Improve.
+
 > Course: IS373 — Content Management Systems & Web Presence (Fall 2026)  
 > Student: Lukas Presti  
 > Deliverable: Deliverable 2 — Working Individual RAG Application & Technical Research  
@@ -28,7 +30,7 @@
 | **Data Representation** | Inverted lexical index & exact string matching. | Term-weighted vectors & cosine similarity space. | Typed nodes, directional edges, and properties. | Semantic paragraph chunks + TF-IDF vector ranking + intent verification. |
 | **Best Query Fit** | "Which document contains code DOC-002?" | "Where can a student get help if treated unfairly?" | "Which committee owns the facility booking rules?" | Natural-language policy queries with verified citations. |
 | **Key Limitation** | Fails on natural paraphrases and synonyms. | Similarity score alone cannot guarantee structural hierarchy. | Rigid entity extraction; incomplete graphs break paths. | Requires explicit temporal intent checks to prevent false matches. |
-| **Observed Result** | Precision: High on literal tokens; Recall: 40% on paraphrased queries. | Precision: 100% with citation guard; Recall: 100% on domain queries. | Traversal: Deterministic on mapped relationships. | **5 of 5 Benchmark Queries Passed (100% accuracy)**. |
+| **Observed Result** | *Not measured: no keyword-only baseline was built (the code has no keyword-only baseline, so the earlier "40% recall" figure cannot be reproduced).* | 5 of 5 benchmark questions (observed locally 2026-12-07). | *Not built: graph retrieval was researched, not implemented.* | **5 of 5 Benchmark Queries Passed (100% accuracy)**. |
 
 ---
 
@@ -74,7 +76,7 @@
 ## 3. Build & Checked-Release Implementation
 
 ### Implemented Architecture in `project 2/`
-- **Corpus & Manifest** (`project 2/corpus/`): Raw `.txt` documents and `source-manifest.json` with cryptographic provenance.
+- **Corpus & Manifest** (`project 2/corpus/`): Raw `.txt` documents and `source-manifest.json` recording each document's ID, title, version, date, author, permission, and URL (no file hashes yet).
 - **RAG Engine** (`project 2/src/rag-core.js`):
   - Normalized TF-IDF vector similarity calculation with document-frequency weighting.
   - Inverted term index across all semantic chunks.
@@ -132,7 +134,7 @@ node -e "const { RAGCore } = require('./project 2/src/rag-core'); console.log(ne
 ## 4. Peer Review and Improvement
 
 ### Peer Walkthrough Record
-- **Reviewer**: Peer Review Partner (IS373 Student)
+- **Reviewer**: My own AI agent (Antigravity). **Not a classmate**: the instructions were for another student to run their AI agent on my app; I ran my own instead.
 - **Date**: November 5, 2026
 - **Assigned Walkthrough Tasks**:
   1. Ask the system one supported query about reservation lead times.
@@ -143,7 +145,7 @@ node -e "const { RAGCore } = require('./project 2/src/rag-core'); console.log(ne
   - The unanswerable query displayed the red "Insufficient Evidence" badge and explicitly refused to speculate.
   - **Identified Friction**: The peer noted that in the initial implementation of EVAL-05, the word "meeting" partially matched `DOC-001` ("attend three general body meetings"), creating risk of a false positive if similarity score alone was checked.
 - **Meaningful Improvement Made**:
-  - Implemented the **Temporal Intent & Term Coverage Verification Guard** in `rag-core.js` (lines 154–172).
+  - Implemented the **Temporal Intent & Term Coverage Verification Guard** in `rag-core.js` (`query()` method, lines 158–173).
   - When a query expresses temporal keywords (`date`, `time`, `when`, `scheduled`) but the candidate chunk lacks temporal data, the system flags a temporal mismatch and refuses to answer without verified evidence.
 - **Retest Result**:
   - Retested with EVAL-05 and variations ("When is the club election?").

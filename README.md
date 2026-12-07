@@ -29,7 +29,8 @@ After starting the app, explore `/work`, `/rag`, `/about`, `/studio`, and `/lear
 ## Course Deliverables & Reference
 
 - [Deliverable 1: Career research & portfolio plan](docs/career-research.md) — Employer research, role comparison, and portfolio design record.
-- [Deliverable 2: Individual RAG application & technical research](docs/rag-technical-research.md) — Grounded policy assistant, 5-question evaluation suite, and vector retrieval architecture.
+- [Deliverable 2: Individual RAG application & technical research](docs/rag-technical-research.md) — Grounded policy assistant, 5-question evaluation suite, and keyword-weighted (TF-IDF) retrieval.
+- [Peer review kit](docs/peer-review-kit.md) — Prompt to send a classmate for their AI agent, and how to record the result.
 - [Deliverable 3: Shared group content system & problem research](docs/group-system-research.md) — Educational publishing pipeline, CI/CD automation, and Traefik deployment on blandbred.org.
 - [Student discovery brief](docs/my-discovery-brief.md) — Lukas Presti's completed discovery brief.
 - [Student discovery brief template](docs/discovery-brief-template.md) — copy and complete in your own words.

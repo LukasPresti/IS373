@@ -67,6 +67,13 @@ Files changed:
 Checks run and results:
 - npm.cmd run check: PASSED (ESLint 0 errors, TypeScript 0 errors).
 - npm.cmd run build: PASSED (17 static and dynamic routes compiled successfully).
+2026-12-07 corrections:
+- RAG page, case study, and records now state that retrieval is TF-IDF keyword weighting and answers quote the source passage (no embeddings or language model).
+- docs/rag-technical-research.md: real benchmark scores, sources, user stories, keyboard/phone/privacy checks, measure, revision log.
+- Checks: npm run check and npm run build passed (17 routes); project 2 tests 8/8; hosted keyboard and 375px phone checks on blandbred.org passed.
+- Playwright suite not run: its Chromium build is not installed on this machine (npx playwright install needed).
+- AI peer review (Claude) found everyday RAG questions wrongly refused; retrieval now stems words, drops filler, maps "book"→"reservation", uses cutoff 0.10 and 50% word coverage, and quotes a same-document follow-up chunk (both engines). Everyday-wording tests added to project 2/tests/rag.test.js. Site title now "Lukas Presti — AI Forward Deployed Engineering Portfolio".
+- Not yet done: redeploy blandbred.org; push this repo to github.com/LukasPresti/IS373 (currently empty); classmate review before Dec 10.
 Known limitations / checks not run:
 - Full browser suite requires local dev server on port 3100.
 Next bounded task: Review submission text for Canvas stage reviews and deploy container to DigitalOcean droplet.

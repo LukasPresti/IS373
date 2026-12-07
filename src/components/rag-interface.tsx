@@ -194,13 +194,15 @@ export function RAGInterface() {
                     : "⚠ Insufficient Evidence (Refused Guess)"}
                 </span>
                 <span style={{ fontSize: "0.8rem", color: "var(--muted-foreground)" }}>
-                  Retrieval Latency: <strong>{currentAnswer.latencyMs} ms</strong>
+                  Retrieval Latency:{" "}
+                  {/* Timing differs between the prerendered page and the browser, so skip the hydration text check here */}
+                  <strong suppressHydrationWarning>{currentAnswer.latencyMs} ms</strong>
                 </span>
               </div>
 
               <div style={{ marginBottom: "1.25rem" }}>
                 <strong style={{ fontSize: "0.85rem", textTransform: "uppercase", color: "var(--muted-foreground)", display: "block" }}>
-                  Grounded Model Output:
+                  {currentAnswer.status === "grounded" ? "Grounded Answer (quoted from source):" : "Response:"}
                 </strong>
                 <p style={{ fontSize: "1.1rem", lineHeight: 1.6, marginTop: "0.25rem" }}>
                   {currentAnswer.answer}

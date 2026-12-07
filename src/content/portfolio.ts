@@ -38,7 +38,7 @@ export const projects: ProjectRecord[] = [
     problem:
       "Students and staff need direct, verifiable answers to campus policies without suffering hallucinations or manually hunting through dense PDF documents. Naive LLM prompts frequently invent rules or cite non-existent committees.",
     process:
-      "Authored 5 synthetic policy documents (membership, event hosting, code of conduct, committee responsibilities, and directory). Designed a chunking pipeline splitting text into paragraph units with stable source IDs. Built vector similarity search with strict citation guarantees and an unanswerable query benchmark.",
+      "Authored 5 synthetic policy documents (membership, event hosting, code of conduct, committee responsibilities, and directory). Designed a chunking pipeline splitting text into paragraph units with stable source IDs. Built TF-IDF keyword-weighted retrieval (a lightweight stand-in for embedding search) with chunk-level citations, a refusal guard for unsupported questions, and an unanswerable-query benchmark. Answers quote the retrieved passage; no language model is called yet.",
     outcome:
       "Working Deliverable 2 application running at /rag. Features an automated 5-question evaluation bench testing ground-truth recall and an explicit 'insufficient evidence' fallback when questions fall outside the corpus (100% test pass rate).",
     reflection:
