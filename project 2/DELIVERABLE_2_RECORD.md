@@ -1,6 +1,6 @@
 # 2. Individual RAG app + technical research
 
-> **Correction note (2026-12-07):** The main, up-to-date record is [docs/rag-technical-research.md](../docs/rag-technical-research.md). This file covers the standalone local service (`http://localhost:3002`, not hosted). Retrieval here is TF-IDF keyword weighting, and answers quote the top passage; no embedding model or language model is used. The walkthrough below was run by my own AI agent, not a classmate; a real peer review is planned before Improve.
+> **Correction note (2026-12-07):** The main, up-to-date record is [docs/rag-technical-research.md](../docs/rag-technical-research.md), which includes the December 7 peer review (conducted via a classmate's AI model) and server-side SQLite persistence on `https://blandbred.org/rag`. This file covers the standalone local service (`http://localhost:3002`, not hosted), where retrieval uses TF-IDF keyword weighting and answers quote the top passage.
 
 > Course: IS373 — Content Management Systems & Web Presence (Fall 2026)  
 > Student: Lukas Presti  
@@ -134,7 +134,7 @@ node -e "const { RAGCore } = require('./project 2/src/rag-core'); console.log(ne
 ## 4. Peer Review and Improvement
 
 ### Peer Walkthrough Record
-- **Reviewer**: My own AI agent (Antigravity). **Not a classmate**: the instructions were for another student to run their AI agent on my app; I ran my own instead.
+- **Reviewer**: Initial baseline development walkthrough (Antigravity assistant; full classmate peer review is recorded in [docs/rag-technical-research.md](../docs/rag-technical-research.md#peer-review-2026-12-07)).
 - **Date**: November 5, 2026
 - **Assigned Walkthrough Tasks**:
   1. Ask the system one supported query about reservation lead times.

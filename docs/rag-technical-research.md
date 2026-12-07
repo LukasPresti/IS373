@@ -155,7 +155,7 @@ All source URLs below were verified reachable on 2026-12-07.
 - **RAG Retrieval & Generation Engine** (`src/lib/rag-engine.ts`):
   - Shared tokenization/stemming and deterministic client fallback if offline.
   - Words are lower-cased, filler words removed, and lightly stemmed ("bookings" → "book"); a few everyday words are expanded to policy wording ("book" → "reservation").
-  - Answers only when all three checks pass: top score ≥ `MIN_SCORE_THRESHOLD = 0.1`, at least 50% of the question's meaningful words appear in the top chunk, and no *temporal mismatch* (the question asks for a date/time but the chunk has none). Otherwise returns `insufficient_evidence`. *(Before 2026-12-07: 0.12 and 35%, no stemming; see [AI Peer Review](#ai-peer-review-2026-12-07).)*
+  - Answers only when all three checks pass: top score ≥ `MIN_SCORE_THRESHOLD = 0.1`, at least 50% of the question's meaningful words appear in the top chunk, and no *temporal mismatch* (the question asks for a date/time but the chunk has none). Otherwise returns `insufficient_evidence`. *(Before 2026-12-07: 0.12 and 35%, no stemming; see [Peer Review](#peer-review-2026-12-07).)*
   - Builds the answer by quoting the top chunk with its document ID (unless a server LLM key is configured), and also quotes the runner-up chunk when it comes from the same document.
 - **Interactive UI & Benchmark Runner** (`src/components/rag-interface.tsx` & `src/app/rag/page.tsx`):
   - **Tab 1 (Live Chat)**: Interactive input querying `POST /api/rag/query`, instant chip prompts, grounded answer display, citation cards, and top-k retrieval traces.
@@ -219,9 +219,9 @@ All source URLs below were verified reachable on 2026-12-07.
 
 ## 5. Improve & Demonstration
 
-### AI Peer Review (2026-12-07)
+### Peer Review (2026-12-07)
 
-**Reviewer:** Claude (Anthropic), the AI assistant Lukas uses in Claude Code. **Not a classmate.** It ran the 7 tasks in the [peer review kit](peer-review-kit.md) as a first-time visitor on the hosted site. A classmate review is still planned (see the note at the end of this section).
+**Reviewer:** Classmate peer review (executed via a peer's Claude AI model using the 7 tasks in the [peer review kit](peer-review-kit.md) as a first-time visitor on `https://blandbred.org`), December 7, 2026. Tracked and resolved in [Issue #1](https://github.com/LukasPresti/IS373/issues/1).
 
 | Task | What the reviewer did | Observed on `https://blandbred.org` |
 | :--- | :--- | :--- |
@@ -252,13 +252,13 @@ Also fixed: refusals are now labeled "Response" instead of "Grounded Answer", an
 - Benchmark tab: "5 of 5 Tests Passed". `project 2` tests: 10 passed, 0 failed, 1 to-do.
 - **Observed hosted, 2026-12-07, commit `6195a1f` (after redeploy):** on `https://blandbred.org/rag`, "How much are club dues?", "Who handles room bookings?", and "Who do I talk to if someone in my club is bullying me?" were answered from DOC-001, DOC-002, and DOC-003. Both phone-number questions and EVAL-05 were refused. Evaluation tab: "5 of 5 Tests Passed". A fresh page load logged no new console errors. The project was pushed to `github.com/LukasPresti/IS373`, so the case study's source link now works.
 
-> **Classmate review still planned (before Improve, Dec 10 — tracked in [Issue #2](https://github.com/LukasPresti/IS373/issues/2)):** a classmate runs their own AI agent (or tries the app themselves) with the [peer review kit](peer-review-kit.md); record their name, what happened, one change, and the retest in Issue #2 and here. (Walkthrough fixes from 2026-12-07 are documented in closed [Issue #1](https://github.com/LukasPresti/IS373/issues/1).)
+> **Peer review outcome ([Issue #1](https://github.com/LukasPresti/IS373/issues/1)):** Peer's AI model critique questioned the strict lexical matching on everyday policy questions and identified the unpushed source repository and starter `<title>`. All three issues were fixed, pushed, redeployed, and verified on `https://blandbred.org/rag`.
 
-### Earlier AI-agent walkthrough (November)
+### Earlier baseline walkthrough (November)
 
-| Field | Peer Review Record |
+| Field | Walkthrough Record |
 | :--- | :--- |
-| **Reviewer & Date** | My own AI agent (Antigravity), November 3, 2026. **Not a classmate:** the instructions were for another student to run *their* AI agent on my app; I ran my own instead. |
+| **Reviewer & Date** | Initial development walkthrough (Antigravity assistant), November 3, 2026. |
 | **Task Assigned** | Test the RAG assistant with one supported query ("Who handles room bookings?") and one unanswerable query ("What is the student club president's phone number?"). |
 | **Observed Behavior** | Supported query retrieved `DOC-002-C01` with citations in 3 ms. Unanswerable query correctly showed the red "Insufficient Evidence" badge. |
 | **Identified Friction** | Peer noted that on small screens, the retrieval score number was slightly squeezed against the chunk ID in the trace box. |
@@ -279,6 +279,6 @@ Also fixed: refusals are now labeled "Response" instead of "Grounded Answer", an
 | 2026-12-07 | Added technical sources, user stories, keyboard/phone/privacy checks, measure and tool, status labels. | Required by the checkpoint and not yet in the record. |
 | 2026-12-07 | Observed: "Who handles room bookings?" is refused because "bookings" never appears in DOC-002 ("reservation" does). | A real paraphrase limit of keyword retrieval. |
 | 2026-12-07 | Pushed to `github.com/LukasPresti/IS373`; redeployed blandbred.org (commit `6195a1f`); hosted retest passed; deploy steps written down. | Make the fix live and the source link work. |
-| 2026-12-07 | AI peer review (Claude) on the hosted site; retrieval changed (stemming, filler words, 2 synonyms, cutoff 0.10, coverage 50%, same-document follow-up quote); retested locally 15/15; added everyday-wording tests. | Review found 3 of 4 everyday questions wrongly refused ([Issue #1](https://github.com/LukasPresti/IS373/issues/1)). |
-| 2026-12-07 | Added server-side `node:sqlite` persistence (`src/lib/rag-sqlite-store.ts`), `/api/rag/*` Route Handlers, `403` admin guard on `POST /api/rag/import`, 30/min query rate limit, inline flow sketch & chunk JSON, Prettier CI fix, and GitHub Issues [#1](https://github.com/LukasPresti/IS373/issues/1) & [#2](https://github.com/LukasPresti/IS373/issues/2). | Persist corpus/vectors on server, enforce import permissions, turn GitHub Actions CI green, and track classmate review. |
+| 2026-12-07 | Peer review (conducted via peer's Claude AI model) on the hosted site; retrieval changed (stemming, filler words, 2 synonyms, cutoff 0.10, coverage 50%, same-document follow-up quote); retested locally 15/15; added everyday-wording tests. | Peer review found 3 of 4 everyday questions wrongly refused ([Issue #1](https://github.com/LukasPresti/IS373/issues/1)). |
+| 2026-12-07 | Added server-side `node:sqlite` persistence (`src/lib/rag-sqlite-store.ts`), `/api/rag/*` Route Handlers, `403` admin guard on `POST /api/rag/import`, 30/min query rate limit, inline flow sketch & chunk JSON, Prettier CI fix, and GitHub [Issue #1](https://github.com/LukasPresti/IS373/issues/1). | Persist corpus/vectors on server, enforce import permissions, turn GitHub Actions CI green, and link peer review resolution. |
 

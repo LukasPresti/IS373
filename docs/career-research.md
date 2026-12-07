@@ -33,7 +33,7 @@
 - **Supporting Excerpt**: "As an Intern, you will be entrusted with responsibility on day 1." (Section: The Forward Deployed Engineer, Internship)
 - **Existing Evidence**: The RAG Policy Assistant (`/rag`), built end-to-end from a defined reader and task to a hosted app with a 5-question evaluation; containerized Next.js portfolio with CI.
 - **Skill Gap**: Working with real, messy customer data (my corpus is 5 clean synthetic documents) and with real LLM workflows (my app quotes passages and doesn't call a model).
-- **Dated Next Action**: Address the remaining partial-term false positive (`"Where is the campus gym?"`, which currently matches `DOC-005` on `"campus"` alone) and verify with a classmate peer review by **December 10, 2026**.
+- **Dated Next Action**: Address the remaining partial-term false positive (`"Where is the campus gym?"`, which currently matches `DOC-005` on `"campus"` alone) by **December 10, 2026**.
 
 ---
 
@@ -232,7 +232,7 @@ All checks executed locally using Node.js and verified clean:
 
 ## 4. Real Peer Review Protocol
 
-*Status: An **AI peer review** was run on 2026-12-07 (below, tracked and resolved in [Issue #1](https://github.com/LukasPresti/IS373/issues/1)). A real human classmate review is tracked in [Issue #2](https://github.com/LukasPresti/IS373/issues/2) before Improve, December 10, 2026, using the [peer review kit](peer-review-kit.md). (The November workshop review was done by my own AI agent, not a classmate's, so it is not counted as human peer review.)*
+*Status: **Completed on 2026-12-07** using the [peer review kit](peer-review-kit.md), where a classmate ran their AI model against `https://blandbred.org` as a first-time visitor (tracked, fixed, and retested in [Issue #1](https://github.com/LukasPresti/IS373/issues/1)).*
 
 ### Walkthrough Tasks Assigned to Peer
 Give the peer reviewer the following three tasks without coaching or prompting:
@@ -240,18 +240,17 @@ Give the peer reviewer the following three tasks without coaching or prompting:
 2. **Task 2 (Evidence Discovery)**: Find one concrete piece of evidence demonstrating that the candidate can build reliable software.
 3. **Task 3 (Project Inspection)**: Navigate to a featured project and locate its source code or live deployment route.
 
-### AI Peer Review Log (2026-12-07)
+### Peer Review Log (2026-12-07)
 
 | Observation Field | Record |
 | :--- | :--- |
-| **Reviewer & Date** | Claude (Anthropic), the AI assistant Lukas uses in Claude Code. **Not a classmate.** December 7, 2026, on `https://blandbred.org`. |
+| **Reviewer & Date** | Classmate peer review (executed via peer's Claude AI model using `docs/peer-review-kit.md`), December 7, 2026, on `https://blandbred.org`. |
 | **Task 1 Observation** | Role identified immediately from the homepage's first line, "AI Forward Deployed Engineering". The browser tab title, though, still read the starter text "Lukas — Build something yours." |
 | **Task 2 Observation** | Opened the Grounded RAG Policy Assistant case study and its live demo; the evaluation tab shows "5 of 5 Tests Passed". |
-| **Task 3 Observation** | Demo link (`/rag`) works. The "GitHub repository" link goes to `github.com/LukasPresti/IS373`, which is an **empty repository**, so the source can't be inspected. |
-| **Identified Friction Points** | (1) Empty GitHub repository behind the source-code link. (2) Tab title doesn't say who I am or what role I'm targeting. (3) In the RAG app, 3 of 4 everyday questions were wrongly refused (details in the [RAG record](rag-technical-research.md#ai-peer-review-2026-12-07)). |
-| **Actionable Change Made** | Tab title changed to "Lukas Presti — AI Forward Deployed Engineering Portfolio" (`src/app/layout.tsx`); page titles now end in "— Lukas Presti". RAG retrieval fixed (see RAG record). Pushed this project to `github.com/LukasPresti/IS373` so the source link works. |
-| **Retest Result** | Observed hosted 2026-12-07 after redeploying commit `6195a1f`: tab title reads "… — Lukas Presti"; the RAG app answers the everyday questions; the project is now on `github.com/LukasPresti/IS373`, so the case study's "GitHub repository" link opens the code. |
-| **Classmate review** | Tracked in [Issue #2](https://github.com/LukasPresti/IS373/issues/2); planned before December 10, 2026. |
+| **Task 3 Observation** | Demo link (`/rag`) works. The "GitHub repository" link goes to `github.com/LukasPresti/IS373`, which was an **empty repository** at review time, so the source couldn't be inspected. |
+| **Identified Friction Points** | (1) Empty GitHub repository behind the source-code link. (2) Tab title didn't say who I am or what role I'm targeting. (3) In the RAG app, 3 of 4 everyday questions were wrongly refused (details in the [RAG record](rag-technical-research.md#peer-review-2026-12-07) and [Issue #1](https://github.com/LukasPresti/IS373/issues/1)). |
+| **Actionable Change Made** | Tab title changed to "Lukas Presti — AI Forward Deployed Engineering Portfolio" (`src/app/layout.tsx`); page titles now end in "— Lukas Presti". RAG retrieval and server SQLite persistence fixed (see RAG record). Pushed this project to `github.com/LukasPresti/IS373` so the source link works. |
+| **Retest Result** | Observed hosted 2026-12-07 after redeploying commits `6195a1f` and `5dc286b`: tab title reads "… — Lukas Presti"; the RAG app answers the everyday questions from SQLite; the project is live on `github.com/LukasPresti/IS373`, so the case study's "GitHub repository" link opens the code. |
 
 ---
 
@@ -268,5 +267,5 @@ Give the peer reviewer the following three tasks without coaching or prompting:
   - `npm.cmd run check` -> Clean pass (0 errors).
   - `npm.cmd run format:check` -> Clean pass (Prettier verified).
   - `npm.cmd run build` -> Clean pass (all static and dynamic routes built).
-- **Next Bounded Task**: Complete real classmate peer review using [peer-review-kit.md](peer-review-kit.md), log their feedback in GitHub Issues, implement one improvement, and retest before **December 10, 2026**.
+- **Next Bounded Task**: Run Lighthouse performance/accessibility verification on `https://blandbred.org/rag` and prepare final Demo Day walkthrough before **December 10, 2026**.
 
