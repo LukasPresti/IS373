@@ -162,6 +162,56 @@ All source URLs below were verified reachable on 2026-12-07.
   - **Tab 2 (Automated Test Bench)**: 1-click execution of `GET /api/rag/eval`, displaying expected vs actual chunks, retrieval scores, and pass/fail badges.
   - **Tab 3 (Corpus Explorer)**: Full inspection of all 5 synthetic documents with version and author metadata.
 
+### SQLite Import Record
+
+*Observed hosted on `https://blandbred.org/api/rag/corpus` (2026-12-07), backed by `/opt/is373-app/data/rag.sqlite` via `src/lib/rag-sqlite-store.ts`.*
+
+| Doc ID | Title | Version | SHA-256 Digest (first 16 hex) | Chunks Stored | Imported / Verified (UTC) |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| `DOC-001` | Campus Club Membership and Attendance Policy | `v2.1` | `2d8514e7452ab345…` | 2 | `2026-12-07T06:34:57Z` |
+| `DOC-002` | Event Hosting and Facility Reservation Guidelines | `v3.0` | `1037262b55c29004…` | 2 | `2026-12-07T06:34:57Z` |
+| `DOC-003` | Student Code of Conduct and Anti-Harassment Standards | `v4.2` | `7a2fe078b1421e12…` | 2 | `2026-12-07T06:34:57Z` |
+| `DOC-004` | Committee Governance and Operational Policy Ownership | `v1.4` | `87cdf4672e182a3a…` | 2 | `2026-12-07T06:34:57Z` |
+| `DOC-005` | Campus Directory, Emergency Resources, and Contact Roster | `v2.0` | `c325fe5403e25b7d…` | 2 | `2026-12-07T06:34:57Z` |
+
+- **Idempotent Repeat Import (`POST /api/rag/import` with admin bearer token)**: `{ "status": "ok", "inserted": 0, "updated": 0, "unchanged": 5, "totalDocuments": 5, "totalChunks": 10 }` (*Observed locally, 2026-12-07*).
+- **Visitor Permission Check (`POST https://blandbred.org/api/rag/import` without token)**: Returns **HTTP `403 Forbidden`** (*Observed hosted, 2026-12-07*).
+
+### Hosted End-to-End Question Trace
+
+*Observed hosted on `https://blandbred.org/rag` (`POST https://blandbred.org/api/rag/query`) on 2026-12-07.*
+
+1. **Real Question Asked**:
+   > `"How many business days in advance must an auditorium reservation be submitted?"`
+2. **Source Imported (`DOC-002`)**:
+   - **Document**: `DOC-002` — *Event Hosting and Facility Reservation Guidelines* (`v3.0`, `2026-09-15`, Campus Operations Committee, Permitted synthetic fixture, SHA-256 `1037262b55c290045dc3760a3e85cc98826c1c452dfd6c4e7f8dd8e47a888f82`).
+   - **Imported Source Text**: *"All on-campus student gatherings requiring auditorium or multi-purpose room space must be requested at least 14 business days prior to the proposed event date. Facility requests are submitted through the Campus Reservation Portal and require authorization from the faculty advisor. Amplified sound is strictly limited to weekday hours between 5:00 PM and 9:00 PM to prevent disruption of academic lectures. Catering for groups exceeding 25 attendees must be arranged through Campus Dining Services; outside commercial food vendors are prohibited without prior health and safety clearance."*
+3. **One Stored Piece (`rag_chunks` row `DOC-002-C01` in SQLite)**:
+   ```json
+   {
+     "id": "DOC-002-C01",
+     "docId": "DOC-002",
+     "docTitle": "Event Hosting and Facility Reservation Guidelines",
+     "section": "Section 1",
+     "text": "All on-campus student gatherings requiring auditorium or multi-purpose room space must be requested at least 14 business days prior to the proposed event date. Facility requests are submitted through the Campus Reservation Portal and require authorization from the faculty advisor.",
+     "terms": [
+       "campu", "student", "gather", "requir", "auditorium", "multi", "purpose",
+       "room", "space", "requested", "least", "business", "days", "prior",
+       "proposed", "event", "date", "facility", "request", "submitted",
+       "campu", "reservation", "portal", "require", "authorization", "faculty", "advisor"
+     ]
+   }
+   ```
+4. **Passage the App Found (`retrievedChunks` from SQLite)**:
+   - **Rank #1 (Selected & Cited)**: `DOC-002-C01` — similarity score **`0.4859`** (passes `>= 0.10` score cutoff, `>= 50%` meaningful-word coverage, and temporal check; latency `25 ms`).
+   - **Rank #2 (Not cited — below secondary threshold)**: `DOC-004-C01` — similarity score `0.0676`.
+5. **Answer Returned & Honest Labeling of Unfinished / Stand-In Parts**:
+   - **Returned Output**:
+     > *"Based on Event Hosting and Facility Reservation Guidelines [DOC-002], All on-campus student gatherings requiring auditorium or multi-purpose room space must be requested at least 14 business days prior to the proposed event date. Facility requests are submitted through the Campus Reservation Portal and require authorization from the faculty advisor."*
+   - **What is Real vs. Unfinished / Stand-in**:
+     - **Real & Hosted**: Public Next.js UI (`https://blandbred.org/rag`), server-side SQLite persistence (`node:sqlite` on `/opt/is373-app/data/rag.sqlite`), SHA-256 deduplicated import, `403` admin guard, 30 req/min rate limit, TF-IDF vector scoring, and insufficient-evidence refusal guardrails.
+     - **Stand-in / Unfinished**: (a) **Embeddings** use sparse TF-IDF term weights (`tfidf-vector-sqlite-v1`) rather than dense neural embeddings so the container stays well inside the droplet's 458 MB total RAM; (b) **Answer generation** currently runs in deterministic extractive mode (`extractive-citation-v1`, quoting the verified passage with its `[DOC-002]` citation) because no external `GEMINI_API_KEY` or `GROQ_API_KEY` is configured on the server yet (the server-side LLM adapter in `src/lib/rag-sqlite-store.ts` is implemented and activates automatically if an API key is supplied).
+
 ---
 
 ## 4. Checked Release & Evaluation Evidence

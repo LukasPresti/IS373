@@ -183,6 +183,18 @@ We compared two layout treatments for the homepage and case study presentations 
 5. **Footer**:
    - `PRESTI / PORTFOLIO` with quick links and copyright.
 
+### How One Employer Posting Shaped the Portfolio Design
+
+- **Selected Posting**: **Palantir Technologies — Forward Deployed Software Engineer, Internship - Commercial** (supported by OpenAI's NYC FDE posting emphasizing systems *"where correctness, latency, explainability, and control matter"*).
+- **Employer Requirement Observed**: Palantir's posting states interns *"own a problem end-to-end, from the first customer conversation to shipping software"* and build *"LLM workflows, and production tools"* alongside day-to-day users and engineers.
+- **Concrete Design Choices Driven by This Posting**:
+  1. **Immediate Role & Value Proposition Above the Fold (`/`)**: Instead of a generic student bio, the homepage opens with `AI FORWARD DEPLOYED ENGINEERING` and a one-sentence summary of bridging AI workflows with containerized engineering, followed immediately by inspectable project cards (**Evidence-First Layout**).
+  2. **Top-Level Navigation to a Live Retrieval Tool (`/rag`)**: Added `RAG App` directly into the global header (`Work`, `RAG App`, `About`, `Field guide`, `Make it yours`) so an FDE reviewer can test retrieval citations, latency (`ms`), and refusal guardrails within one click.
+  3. **Explicit In-Progress & Sample Badges on Every Case Study (`/work` & `/work/[slug]`)**:
+     - `Grounded RAG Policy Assistant`: labeled **`Deliverable 2 — Working RAG Application`** (live at `/rag`).
+     - `Collaborative Content Engine`: labeled **`Deliverable 3 — In Progress (Infrastructure Built; Team Queue Planned)`** so built Docker/CI/Traefik work is distinguished from unfinished team editorial features.
+     - `Campus Compass`, `Independent Press`, `Everyday Objects`: labeled **`Teaching Brief — Sample (In Progress / Not Completed Work)`** so starter exercises are never mistaken for completed client work.
+
 ---
 
 ## 3. Build and Checked-Release Status
