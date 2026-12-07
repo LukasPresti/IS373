@@ -261,9 +261,43 @@ All source URLs below were verified reachable on 2026-12-07.
 - **Tool:** the built-in test runner, `node --test tests/rag.test.js` in `project 2/` (8 of 8 passed before the change; 10 passed + 1 to-do after the change added everyday-wording tests, 2026-12-07), and the hosted "Re-run Test Suite" button. *Planned:* add more paraphrase and missing-evidence questions, because 5 questions is too few to trust the 100% figure.
 
 ### Repeatability & Security Checks
-- **Repeat Import & Version-Edit Check (`POST /api/rag/import`)**: Re-importing the 5 unmodified fixtures via SQLite SHA-256 comparison returns `{ inserted: 0, updated: 0, unchanged: 5, totalDocuments: 5, totalChunks: 10 }` (zero duplicates). Importing an edited version (`DOC-001` `v2.2`) updates that document in place (`{ inserted: 0, updated: 1, unchanged: 4, totalDocuments: 5 }`) and immediately reflects the edited rule in retrieval (*Observed locally, 2026-12-07*).
-- **Access Boundary (`POST /api/rag/import`)**: Anonymous `POST` requests without `Authorization: Bearer <RAG_ADMIN_TOKEN>` return **HTTP 403 Forbidden** (*Observed locally & hosted, 2026-12-07*). Public users can only query (`POST /api/rag/query`, rate-limited to 30 req/min) or read (`GET /api/rag/corpus`, `GET /api/rag/eval`).
-- **Source Link Verification**: Citations display document ID, title, chunk ID, and exact supporting excerpt for immediate verification.
+- **Persistence Across Container Restart (`docker restart is373-prod`)** (*Observed hosted, 2026-12-07*):
+  - Before restart (`GET https://blandbred.org/api/rag/corpus`): `5` documents, `10` chunks, `DOC-001` `updatedAt: "2026-12-07T06:34:57.046Z"`, `dbPersisted: true`.
+  - Executed `docker restart is373-prod` on DigitalOcean droplet (`167.172.142.170`) and waited for Docker healthcheck `healthy`.
+  - After restart (`GET https://blandbred.org/api/rag/corpus`): `5` documents, `10` chunks, **exact same `updatedAt: "2026-12-07T06:34:57.046Z"`** — confirming `/opt/is373-app/data/rag.sqlite` (`44 KB` volume-mounted SQLite file) persisted across container restarts without re-seeding or data loss.
+- **Repeat Import & Version-Edit Check (`POST /api/rag/import`)**:
+  - **Observed hosted (`2026-12-07`)**: Executed back-to-back authenticated `POST https://blandbred.org/api/rag/import` calls using the server's `RAG_ADMIN_TOKEN`; both returned `{"status":"ok","inserted":0,"updated":0,"unchanged":5,"totalDocuments":5,"totalChunks":10}` (zero duplicate rows or chunks).
+  - **Observed locally (`2026-12-07`)**: Imported an edited `DOC-001` (`v2.2`, changing 3 meetings to 4 meetings); returned `{"status":"ok","inserted":0,"updated":1,"unchanged":0,"totalDocuments":5,"totalChunks":10}` and subsequent `/api/rag/query` immediately cited the updated 4-meeting requirement.
+- **Permission & Rate-Limit Checks (`POST /api/rag/import` & `POST /api/rag/query`)**:
+  - **Observed hosted & Observed in CI (`2026-12-07`)**: Unauthenticated `POST https://blandbred.org/api/rag/import` returned **HTTP `403 Forbidden`**; `POST` with an invalid bearer token (`Authorization: Bearer wrong-token`) also returned **HTTP `403 Forbidden`**. Public queries are rate-limited to `30 requests / minute / IP` (`429` on excess).
+- **Supported vs. Cannot-Fully-Answer Query & Citation Verification** (*Observed hosted, 2026-12-07*):
+  - **Supported question**: *"How many business days in advance must an auditorium reservation be submitted?"* (and *"Who do I talk to if someone in my club is bullying me?"*) → returned `status: "grounded"`, cited `[DOC-002] DOC-002-C01` (`14 business days prior` via Campus Reservation Portal) and `[DOC-003] DOC-003-C01` + `DOC-003-C02` (`University Ombudsperson in Hall of Humanities Room 210` / `Title IX Coordinator`). Checked every citation text against `GET /api/rag/corpus`: 100% verbatim match to the stored chunks.
+  - **Unanswerable / cannot-fully-answer question**: *"What is the student club president's personal phone number and when is the next general meeting?"* → even though `"student"`, `"club"`, and `"meeting"` appear in `DOC-001` and `DOC-005` (which lists only the *Office of Student Life* phone `555-0190`), the 50% meaningful-word coverage and temporal-mismatch guards refused the answer (`status: "insufficient_evidence"`, `citations: []`), preventing a false attribution or invented date. *(Note on partial compound questions: if a user combines an answered clause and an unanswered non-temporal clause where >=50% of terms match `DOC-002`, extractive mode quotes only the verified `DOC-002` rule without inventing the missing half, though it does not separately summarize which sub-question was omitted because no generative LLM key is active.)*
+
+### Repeatable Version & Setup Steps
+
+- **Deployed & CI-Verified Release Version**: Git repository https://github.com/LukasPresti/IS373 (`main` branch; Docker setup in [Dockerfile](../Dockerfile) and [compose.production.yaml](../compose.production.yaml); local developer commands in [docs/run-the-app.md](run-the-app.md) and [docs/development.md](development.md)).
+- **Local Reproducible Setup (Computer)**:
+  1. `docker compose -f compose.production.yaml up --build -d --wait` (or `npm ci && npm run build && npm run start`).
+  2. Verify health and SQLite RAG benchmark: `curl http://localhost:3000/api/health` and `curl http://localhost:3000/api/rag/eval`.
+  3. Standalone lab tests: `cd "project 2" && node --test tests/rag.test.js`.
+- **Hosted Production Setup & Rollback (`blandbred.org`)**:
+  1. `npm run check && npm run format:check && npm run build && node scripts/create-bundle.js`.
+  2. `scp deploy-bundle.tar.gz droplet:/tmp/` → `docker tag ghcr.io/lukaspresti/is373-website:latest is373-next:rollback-prev` → `docker build -t ghcr.io/lukaspresti/is373-website:latest`.
+  3. `/opt/is373-app/docker-compose.yml` mounts `./data:/app/data` (persisting `rag.sqlite`) and loads `RAG_ADMIN_TOKEN` from `/opt/is373-app/.env` (kept strictly off Git), routed behind Traefik v3 HTTPS (`Host('blandbred.org')`).
+
+### Checked-Release Verification Matrix
+
+| Check | Environment Label | Command / Endpoint | Observed Result (`2026-12-07`) |
+| :--- | :--- | :--- | :--- |
+| Lint, Typecheck & Prettier | **Observed locally** & **Observed in CI** | `npm run check && npm run format:check` | `0` ESLint warnings/errors, `0` TypeScript errors, all files pass Prettier. |
+| Standalone RAG & Paraphrase Unit Suite | **Observed locally** | `node --test "project 2/tests/rag.test.js"` | `10` passed, `0` failed, `1` documented `todo` (`"Where is the campus gym?"` single-term `"campus"` limit). |
+| Version-Edit Re-Import (`DOC-001` `v2.1` → `v2.2`) | **Observed locally** | `POST http://127.0.0.1:3199/api/rag/import` | `{ inserted: 0, updated: 1, unchanged: 0, totalDocuments: 5, totalChunks: 10 }`; updated passage retrieved immediately. |
+| Multi-Theme Responsive, Keyboard, Axe & `/api/rag` E2E | **Observed in CI** | GitHub Actions `.github/workflows/ci.yml` (`playwright test` + Docker smoke) | Green `success` across 15 routes, 4 themes, widths `320–1440 px`, WCAG 2.1 AA Axe, `/api/rag/eval` (`5/5`), and `/api/rag/import` (`403`). |
+| SQLite Persistence Across Container Restart | **Observed hosted** | `docker restart is373-prod` + `GET https://blandbred.org/api/rag/corpus` | `5` docs & `10` chunks retained identical `updatedAt: 2026-12-07T06:34:57.046Z` and SHA-256 hashes after restart. |
+| Idempotent Repeat Import (2x) | **Observed hosted** | Authenticated `POST https://blandbred.org/api/rag/import` (2x) | Both calls returned `{ inserted: 0, updated: 0, unchanged: 5, totalDocuments: 5, totalChunks: 10 }`. |
+| Server Permission Guard | **Observed hosted** & **Observed in CI** | Unauthenticated & bad-token `POST https://blandbred.org/api/rag/import` | Returned **HTTP `403 Forbidden`** on both missing and invalid bearer tokens. |
+| Supported vs. Missing-Evidence Queries & Citations | **Observed hosted** | `POST https://blandbred.org/api/rag/query` & `GET https://blandbred.org/api/rag/eval` | `5/5` benchmark pass; supported queries cite verbatim `DOC-002-C01` / `DOC-003-C02`; missing-evidence queries return `insufficient_evidence` with `0` citations. |
 
 ---
 

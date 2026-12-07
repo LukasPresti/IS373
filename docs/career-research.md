@@ -226,14 +226,16 @@ All checks executed locally using Node.js and verified clean:
 
 ### Hosted Checks
 
-*Observed hosted, 2026-12-07, run by AI assistant in the Claude desktop browser.*
+*Checked-Release verification across Local, GitHub Actions CI, and Hosted (`https://blandbred.org`), 2026-12-07:*
 
-| Check | What was done | Result |
-| :--- | :--- | :--- |
-| Keyboard | Tabbed through `https://blandbred.org/rag` from the top. | Skip link comes first; all nav links, theme select, tabs, buttons, and the query box are reachable in reading order, each with a visible outline. |
-| Phone | Loaded `/`, `/work/rag-policy-assistant`, `/about`, and `/rag` at a 375 × 812 viewport. | No horizontal scrolling on any page. *Real-phone check by Lukas: Planned.* |
-| Links | Requested `/`, `/rag`, `/work`, `/work/rag-policy-assistant`, `/about`; opened the GitHub and LinkedIn profile URLs. | All returned HTTP 200. Personal email was removed from the public page so only working professional routes (`@LukasPresti` on GitHub and LinkedIn) are published. |
-| Employer links | Re-opened the three November posting URLs. | Anthropic URL returned 404 and OpenAI URL opened the general careers page, so postings were re-checked and replaced (see [Original Employer Postings](#original-employer-postings)). |
+| Check Area | Environment Label | What Was Checked | Observed Result |
+| :--- | :--- | :--- | :--- |
+| **Individual case study & links** | **Observed hosted** (`2026-12-07`) | Opened `https://blandbred.org/work/rag-policy-assistant` and tested `Launch Interactive RAG Assistant` (`/rag`), `Hosted deployment` (`/rag`), and `GitHub repository` (`https://github.com/LukasPresti/IS373`). | All routes returned HTTP `200 OK`; case study displays problem, SQLite retrieval process, 5-query outcome, and live demo/code links. |
+| **Group case study & links** | **Observed hosted** (`2026-12-07`) | Opened `https://blandbred.org/work/collaborative-content-engine` and tested `Hosted deployment` (`https://blandbred.org/api/health`) and `GitHub repository` (`https://github.com/LukasPresti/IS373`). | Returned HTTP `200 OK`; badge clearly states `DELIVERABLE 3 — IN PROGRESS (INFRASTRUCTURE BUILT; TEAM QUEUE PLANNED)` separating my live Docker/CI/Traefik work from the planned group editorial queue. |
+| **Contact & profile links** | **Observed hosted** (`2026-12-07`) | Opened `https://blandbred.org/about` and tested GitHub (`https://github.com/LukasPresti`) and LinkedIn (`https://linkedin.com/in/lukaspresti`) contact links. | Returned HTTP `200 OK`; personal email kept off the public page by design while GitHub and LinkedIn serve as working professional contact routes. |
+| **Keyboard navigation** | **Observed in CI** & **Observed hosted** (`2026-12-07`) | CI ran `tests/portfolio.spec.ts` (`Tab` → `Skip to content` → `Enter` focuses `<main>`, plus WCAG 2.1 AA Axe checks across all 4 themes); hosted check pressed `Tab` 20x across `/` and `/rag` and submitted a query with `Enter`. | Visible focus ring on every interactive control in reading order (`Skip to content` → header nav → theme selector → case study links / RAG tabs → query input → submit). Zero Axe violations. |
+| **Phone / mobile readability** | **Observed in CI** & **Observed hosted** (`2026-12-07`) | CI Playwright tested widths `320 px`, `390 px`, `768 px`, and `1440 px` across all 4 themes (`scrollWidth <= innerWidth`); hosted check verified `/`, `/work/rag-policy-assistant`, `/work/collaborative-content-engine`, `/about`, and `/rag` at `375 × 812`. | Zero horizontal overflow (`scrollWidth === 375 px`); cards, navigation, citations, and benchmark tables stack cleanly in a single readable column. *(Physical phone spot-check: Planned before Dec 10.)* |
+| **Employer posting links** | **Observed** (`2026-12-07`) | Re-verified all three employer URLs (Palantir Lever, OpenAI NYC FDE, Anthropic Greenhouse). | All three active URLs returned HTTP `200 OK` (superseded broken November URLs preserved in archive table). |
 
 ### Public Access & Security Boundary
 - All public pages are accessible without requiring recruiter account creation or authentication.

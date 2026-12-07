@@ -144,6 +144,7 @@ function stem(word: string): string {
 const synonyms: Record<string, string[]> = {
   book: ["reservation"],
   ahead: ["advance", "prior"],
+  bully: ["harassment"],
 };
 
 export function tokenize(text: string): string[] {
