@@ -6,4 +6,3 @@ export async function GET() {
   const data = listStoredCorpus();
   return Response.json(data);
 }
-

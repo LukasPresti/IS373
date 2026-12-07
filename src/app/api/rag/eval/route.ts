@@ -6,4 +6,3 @@ export async function GET() {
   const summary = await runSQLiteEvaluationSuite();
   return Response.json(summary);
 }
-
