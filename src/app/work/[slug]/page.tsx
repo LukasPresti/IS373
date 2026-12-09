@@ -28,112 +28,129 @@ export default async function Project({
   if (!project) notFound();
 
   return (
-    <div className="section-pad">
-      <Link className="text-link" href="/work">
-        ← All work
-      </Link>
-      <div className="page-intro">
-        <p className="eyebrow">
-          {project.status ? project.status.toUpperCase() : "CASE STUDY"} /{" "}
-          {project.discipline}
-        </p>
-        <h1>{project.title}</h1>
-        <p className="intro-copy">{project.summary}</p>
-      </div>
-      <Image
-        className="case-cover"
-        src={project.image}
-        alt={project.imageAlt}
-        width={800}
-        height={560}
-        priority
-      />
+    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+      <div className="tp-card tp-card-pitch">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "10px",
+          }}
+        >
+          <span className="tp-badge">
+            <span className="tp-live-dot" aria-hidden="true" />
+            {project.status}
+          </span>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <Link href="/" className="tp-pill-btn">
+              ← Portfolio Deck
+            </Link>
+            <Link href="/work/individual-final" className="tp-pill-btn">
+              Final Overview
+            </Link>
+          </div>
+        </div>
 
-      <div className="callout">
-        <strong>{project.status}</strong>
-        <p>
-          {project.slug === "portfolio-career-research"
-            ? "This is Deliverable 1 for IS373: Individual portfolio + career research. Below is the employer-driven reader analysis, Evidence-First layout decision, peer-review improvement (Issue #1), and hosted verification checks."
-            : project.slug === "rag-policy-assistant"
-              ? "This is Deliverable 2 for IS373: Individual RAG application. Below is the technical problem statement, SQLite-backed retrieval architecture, evaluation benchmark suite, and system boundaries. An interactive live retrieval demonstration is available at /rag."
-              : project.slug === "collaborative-content-engine"
-                ? "This is Deliverable 3 for IS373: Shared group content system. Lukas Presti's containerization, GitHub Actions CI checks, and Traefik HTTPS hosting foundation on blandbred.org are built and verified; the shared multi-user editorial queue is planned for the separate team repository."
-                : "Teaching brief: Foundational design exercise. Replace this brief with your real work as your semester projects develop. The cover is an illustrative design study, not a product screenshot."}
-        </p>
-      </div>
+        <div>
+          <span className="tp-kicker">{project.discipline}</span>
+          <h1 className="tp-hero-title" style={{ marginTop: "8px" }}>
+            {project.title}
+          </h1>
+          <p className="tp-hero-sub" style={{ marginTop: "12px" }}>
+            {project.summary}
+          </p>
+        </div>
 
-      <div
-        className="button-row"
-        style={{ marginTop: "1rem", marginBottom: "2rem" }}
-      >
-        {project.slug === "rag-policy-assistant" && (
-          <Link
-            className="text-link"
-            href="/rag"
-            style={{ fontWeight: 700, textDecoration: "underline" }}
-          >
-            Launch Interactive RAG Assistant &amp; Benchmark ↗
-          </Link>
-        )}
-        {project.demoUrl && (
-          <a
-            className="text-link"
-            href={project.demoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Hosted deployment ↗
-          </a>
-        )}
-        {project.repoUrl && (
-          <a
-            className="text-link"
-            href={project.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub repository ↗
-          </a>
-        )}
-        {project.recordUrl && (
-          <a
-            className="text-link"
-            href={project.recordUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Full research &amp; check record ↗
-          </a>
-        )}
-        {project.issueUrl && (
-          <a
-            className="text-link"
-            href={project.issueUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Peer review Issue #1 ↗
-          </a>
-        )}
+        <div className="tp-cta-row">
+          {project.slug === "rag-policy-assistant" && (
+            <Link href="/rag" className="tp-btn-lg tp-btn-lg-primary">
+              Open OnboardIQ AI (/rag) →
+            </Link>
+          )}
+          {project.demoUrl && project.demoUrl !== "/rag" && (
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tp-btn-lg tp-btn-lg-primary"
+            >
+              Live Deployment ↗
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tp-btn-lg"
+            >
+              GitHub Repo ↗
+            </a>
+          )}
+          {project.recordUrl && (
+            <a
+              href={project.recordUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tp-btn-lg"
+            >
+              Technical Record ↗
+            </a>
+          )}
+          {project.issueUrl && (
+            <a
+              href={project.issueUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tp-btn-lg"
+            >
+              Peer Review Issue #1 ↗
+            </a>
+          )}
+        </div>
       </div>
 
-      <div className="case-sections">
+      <div className="tp-projects-bento">
         {[
-          ["01", "The question", project.problem],
-          ["02", "The process", project.process],
-          ["03", "The outcome", project.outcome],
-          ["04", "The reflection", project.reflection],
-        ].map(([n, title, copy]) => (
-          <section key={n}>
-            <p className="eyebrow">{n}</p>
-            <h2>{title}</h2>
-            <p>{copy}</p>
+          ["01 / Problem", "Why it matters", project.problem],
+          ["02 / Architecture", "What I built", project.process],
+          ["03 / Verified Result", "Live checks & outcome", project.outcome],
+          ["04 / Engineering Trade-off", "Key question", project.reflection],
+        ].map(([kicker, title, copy]) => (
+          <section key={kicker} className="tp-card">
+            <span className="tp-kicker">{kicker}</span>
+            <h2 style={{ fontSize: "1.25rem", marginTop: "6px" }}>{title}</h2>
+            <p
+              style={{
+                fontSize: "0.92rem",
+                color: "var(--muted-foreground)",
+                marginTop: "8px",
+              }}
+            >
+              {copy}
+            </p>
           </section>
         ))}
       </div>
-      <Link className="text-link" href="/studio">
-        Explore visual themes in the studio ↗
-      </Link>
+
+      <div className="tp-card" style={{ padding: "18px" }}>
+        <Image
+          src={project.image}
+          alt={project.imageAlt}
+          width={800}
+          height={420}
+          style={{
+            width: "100%",
+            maxHeight: "340px",
+            objectFit: "cover",
+            borderRadius: "12px",
+            border: "1px solid var(--border)",
+          }}
+          priority
+        />
+      </div>
     </div>
   );
 }

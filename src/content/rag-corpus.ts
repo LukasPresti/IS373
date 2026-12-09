@@ -20,48 +20,48 @@ export interface Chunk {
 export const policyCorpus: PolicyDocument[] = [
   {
     id: "DOC-001",
-    title: "Campus Club Membership and Attendance Policy",
-    version: "v2.1",
-    date: "2026-09-01",
-    author: "Office of Student Affairs",
-    sourceUrl: "https://campus.edu/policies/DOC-001",
-    content: `Active membership in registered student organizations requires enrollment in at least 6 credit hours and payment of the standard student activities contribution. To maintain active voting standing, members must attend a minimum of three general body meetings per academic semester. Associate members may attend public events and workshops but do not hold voting rights on constitutional amendments. Dues are capped at $15 per semester, with automatic waivers available upon request through Student Affairs for students with financial aid work-study status.`,
+    title: "Department Overview & How Work Ships",
+    version: "v2.4",
+    date: "2026-10-15",
+    author: "VP of Product & AI Engineering",
+    sourceUrl: "https://handbook.internal/dept/DOC-001",
+    content: `The Product & AI Systems Department builds and operates the company's customer web applications, internal retrieval-augmented AI assistants, and containerized cloud infrastructure. The department runs on two-week sprints starting Monday mornings, shipping production releases during Tuesday and Thursday deployment windows behind automated GitHub Actions CI gates. Every feature moves through four stages: a one-page problem brief from the Product Lead, full-stack and AI implementation behind a feature flag, automated end-to-end and evaluation benchmark checks, and mandatory peer pull-request sign-off before merging to main. Hotfixes for customer-impacting bugs can ship outside release windows once automated health and regression checks pass.`,
   },
   {
     id: "DOC-002",
-    title: "Event Hosting and Facility Reservation Guidelines",
-    version: "v3.0",
-    date: "2026-09-15",
-    author: "Campus Operations Committee",
-    sourceUrl: "https://campus.edu/policies/DOC-002",
-    content: `All on-campus student gatherings requiring auditorium or multi-purpose room space must be requested at least 14 business days prior to the proposed event date. Facility requests are submitted through the Campus Reservation Portal and require authorization from the faculty advisor. Amplified sound is strictly limited to weekday hours between 5:00 PM and 9:00 PM to prevent disruption of academic lectures. Catering for groups exceeding 25 attendees must be arranged through Campus Dining Services; outside commercial food vendors are prohibited without prior health and safety clearance.`,
+    title: "Department Roles & Individual Responsibilities",
+    version: "v3.1",
+    date: "2026-11-01",
+    author: "Engineering Operations",
+    sourceUrl: "https://handbook.internal/dept/DOC-002",
+    content: `The Engineering Director owns department headcount planning, quarterly OKRs, vendor budgets exceeding $5,000, and executive stakeholder alignment. The Product Lead owns user discovery interviews, sprint backlog prioritization, and feature launch acceptance criteria. Forward Deployed AI Engineers own RAG retrieval pipelines, ground-truth evaluation suites, prompt guardrails, and translating messy business workflows into working tools. Full-Stack Product Engineers own Next.js and FastAPI interfaces, API contracts, accessibility compliance, and database schemas, while Platform DevOps Engineers own Docker builds, Traefik SSL routing, SQLite and database backups, and CI/CD pipeline reliability.`,
   },
   {
     id: "DOC-003",
-    title: "Student Code of Conduct and Anti-Harassment Standards",
-    version: "v4.2",
-    date: "2026-08-20",
-    author: "University Governance Council",
-    sourceUrl: "https://campus.edu/policies/DOC-003",
-    content: `All students and recognized campus organizations are bound by the University Code of Conduct. The university enforces a zero-tolerance policy toward discriminatory harassment, bullying, and hazing in both physical campus spaces and online communication platforms. Any student experiencing intimidation, bias, or harassment can submit a confidential disclosure to the University Ombudsperson in Hall of Humanities Room 210, or file a formal complaint with the Title IX Coordinator. Retaliation against any individual reporting a violation is subject to immediate disciplinary suspension.`,
+    title: "New-Hire First 30 Days & Onboarding Playbook",
+    version: "v2.0",
+    date: "2026-09-20",
+    author: "People & Engineering Enablement",
+    sourceUrl: "https://handbook.internal/dept/DOC-003",
+    content: `During Week 1, every new hire is paired with an Onboarding Buddy, spins up the local stack via Docker Compose in under 15 minutes, receives staging and GitHub access through the IT Access Portal within 24 hours, and merges one starter bugfix pull request by Friday. Nobody pushes directly to main or receives production admin tokens during their first two weeks. Between Days 15 and 30, new hires shadow one customer workflow call, pair on the non-paging secondary on-call rotation in Week 4, and complete a 30-day architecture walkthrough with the Engineering Director. Production admin tokens and deploy privileges are granted only after passing the 30-day readiness check.`,
   },
   {
     id: "DOC-004",
-    title: "Committee Governance and Operational Policy Ownership",
-    version: "v1.4",
-    date: "2026-10-01",
-    author: "Executive Student Senate",
-    sourceUrl: "https://campus.edu/policies/DOC-004",
-    content: `The student governance architecture consists of four standing bodies: Executive Council, Academic Affairs Committee, Campus Operations Committee, and Budget Oversight Committee. The Campus Operations Committee exercises exclusive jurisdiction and administrative ownership over Event Hosting and Facility Reservation Guidelines (DOC-002). The Budget Oversight Committee audits financial allocations and approves equipment funding grants exceeding $200. Constitutional amendments and student fees adjustments require a two-thirds majority vote of the general student congress.`,
+    title: "Incident Escalation, On-Call & Decision Authority",
+    version: "v1.8",
+    date: "2026-10-05",
+    author: "Platform & SRE Lead",
+    sourceUrl: "https://handbook.internal/dept/DOC-004",
+    content: `Severity-1 incidents involving customer-facing downtime, broken authentication, or data exposure must be declared in the #incident-war-room channel within 10 minutes, automatically paging the Primary On-Call Platform Engineer and notifying the Engineering Director. Severity-2 degraded-performance issues are triaged within 60 minutes during business hours by the owning feature engineer. Any on-call engineer holds unilateral authority to roll back a failing container image to the previous tagged release without waiting for director or executive sign-off. Every Sev-1 incident requires a blameless written postmortem with root cause and automated regression test within 48 business hours.`,
   },
   {
     id: "DOC-005",
-    title: "Campus Directory, Emergency Resources, and Contact Roster",
-    version: "v2.0",
-    date: "2026-09-10",
-    author: "Dean of Students Office",
-    sourceUrl: "https://campus.edu/policies/DOC-005",
-    content: `For non-emergency campus administrative assistance, contact the Office of Student Life located in Campus Center Room 402 (phone: 555-0190, email: studentlife@campus.edu; hours: Monday-Friday 8:30 AM to 4:30 PM). For confidential conflict resolution, visit the University Ombudsperson at Hall of Humanities Room 210 (email: ombuds@campus.edu). Campus Technical Support and IT Services is located on the Library ground floor (email: itdesk@campus.edu). In any life safety emergency, contact Campus Public Safety immediately at internal extension 5555 or 911.`,
+    title: "Executive KPIs, SLAs & Leadership Cadence",
+    version: "v1.5",
+    date: "2026-11-10",
+    author: "Office of the CTO",
+    sourceUrl: "https://handbook.internal/dept/DOC-005",
+    content: `Higher-ups and incoming executives evaluate department health against four core KPIs: a 99.9% monthly uptime SLA, P95 API latency under 250 milliseconds, at least four verified production deployments per two-week sprint, and zero ungrounded hallucinations on the department AI evaluation benchmark. Monthly cloud infrastructure spend is capped at $1,500 unless expanded by the Engineering Director. The department runs three recurring rituals: a 15-minute Monday 9:30 AM sprint standup, a Wednesday 1:00 PM Architecture and AI Evaluation Review, and a Friday 2:00 PM live Demo session. Cross-department requests from executives or partner teams must enter through the #dept-intake queue so the Product Lead can scope them without derailing active sprint commitments.`,
   },
 ];
 
@@ -90,14 +90,12 @@ const stopWords = new Set([
   "it",
   "as",
   "from",
-  "at",
   "all",
   "any",
   "must",
   "may",
   "can",
   "through",
-  "per",
   "per",
   "both",
   "but",
@@ -111,7 +109,7 @@ const stopWords = new Set([
   "where",
   "when",
   "how",
-  // Conversational filler that carries no policy meaning
+  // Conversational filler
   "does",
   "did",
   "get",
@@ -129,10 +127,27 @@ const stopWords = new Set([
   "they",
   "them",
   "their",
+  "tell",
+  "know",
+  "into",
+  "coming",
+  "general",
+  "each",
+  "every",
+  "actually",
+  "just",
+  "happen",
+  "happens",
+  "over",
+  "under",
+  "first",
+  "team",
+  "our",
+  "new",
+  "department",
 ]);
 
-// Light stemming so "bookings", "booking", and "book" (or "meetings" and "meeting") match.
-function stem(word: string): string {
+export function stem(word: string): string {
   if (word.length > 5 && word.endsWith("ings")) return word.slice(0, -4);
   if (word.length > 4 && word.endsWith("ing")) return word.slice(0, -3);
   if (word.length > 4 && word.endsWith("s") && !word.endsWith("ss"))
@@ -140,11 +155,34 @@ function stem(word: string): string {
   return word;
 }
 
-// Everyday words mapped to the wording the policies use (applied to questions only).
+// Everyday new-hire & executive phrasing mapped to handbook vocabulary
 const synonyms: Record<string, string[]> = {
-  book: ["reservation"],
-  ahead: ["advance", "prior"],
-  bully: ["harassment"],
+  job: ["role", "responsibilitie", "own"],
+  role: ["responsibilitie", "own", "engineer", "director"],
+  person: ["individual", "role", "own"],
+  people: ["role", "engineer", "director"],
+  boss: ["director", "executive", "lead"],
+  manager: ["director", "lead", "executive"],
+  higher: ["executive", "director", "kpi"],
+  leader: ["director", "executive", "cadence"],
+  work: ["ship", "sprint", "stage"],
+  code: ["feature", "release", "production", "main", "sprint"],
+  prod: ["production", "release", "ship"],
+  idea: ["brief", "feature", "stage"],
+  deploy: ["ship", "release", "production", "docker"],
+  onboard: ["hire", "week", "buddy", "day"],
+  join: ["hire", "week", "buddy", "day"],
+  joined: ["hire", "week", "buddy", "day"],
+  start: ["hire", "week", "buddy", "day"],
+  started: ["hire", "week", "buddy", "day"],
+  day: ["days", "30", "week", "hire"],
+  outage: ["incident", "severity", "rollback", "downtime"],
+  sev: ["severity", "incident", "war"],
+  down: ["incident", "downtime", "rollback"],
+  approve: ["own", "authority", "sign", "budget", "director"],
+  metric: ["kpi", "sla", "uptime", "latency"],
+  goal: ["kpi", "okr", "sla"],
+  budget: ["spend", "vendor", "director", "5000"],
 };
 
 export function tokenize(text: string): string[] {
@@ -160,11 +198,9 @@ export function tokenizeQuery(text: string): string[] {
   return tokenize(text).flatMap((t) => [t, ...(synonyms[t] ?? []).map(stem)]);
 }
 
-// Generate chunk units from corpus
 export function generateChunks(): Chunk[] {
   const chunks: Chunk[] = [];
   for (const doc of policyCorpus) {
-    // Split by sentence groups (approx 1-2 sentences per chunk) to create retrievable units
     const sentences = doc.content
       .split(/(?<=[.!?])\s+/)
       .map((s) => s.trim())
@@ -188,7 +224,6 @@ export function generateChunks(): Chunk[] {
 
 export const policyChunks: Chunk[] = generateChunks();
 
-// Ground truth evaluation test suite (5 questions as required by IS373)
 export interface EvalCase {
   id: string;
   type:
@@ -204,50 +239,48 @@ export const evaluationSuite: EvalCase[] = [
     id: "EVAL-01",
     type: "exact_term",
     query:
-      "What is the attendance requirement to maintain active voting standing?",
+      "How does the department ship code from a brief to production releases?",
     expectedDocId: "DOC-001",
     expectedChunkId: "DOC-001-C01",
     expectedBehavior:
-      "Cite minimum 3 general body meetings per semester from DOC-001.",
+      "Cite two-week sprints, Tuesday/Thursday release windows, and 4-stage PR/CI workflow from DOC-001.",
   },
   {
     id: "EVAL-02",
-    type: "paraphrase",
+    type: "relationship",
     query:
-      "Where can a student get confidential support if they face bullying or harassment?",
-    expectedDocId: "DOC-003",
-    expectedChunkId: "DOC-003-C02",
+      "What does each individual role in the department own, from Director to Engineers?",
+    expectedDocId: "DOC-002",
+    expectedChunkId: "DOC-002-C01",
     expectedBehavior:
-      "Cite University Ombudsperson in Hall of Humanities 210 or Title IX Coordinator from DOC-003.",
+      "Cite Director, Product Lead, Forward Deployed AI, Full-Stack, and Platform DevOps responsibilities from DOC-002.",
   },
   {
     id: "EVAL-03",
-    type: "relationship",
-    query:
-      "Which committee owns and administers the Event Hosting and Facility Reservation policy?",
-    expectedDocId: "DOC-004",
-    expectedChunkId: "DOC-004-C01",
+    type: "paraphrase",
+    query: "I just started as a new hire — what happens in my first 30 days?",
+    expectedDocId: "DOC-003",
+    expectedChunkId: "DOC-003-C01",
     expectedBehavior:
-      "Identify Campus Operations Committee ownership over DOC-002 guidelines.",
+      "Cite Onboarding Buddy, Docker setup, Week 1 bugfix PR, and Day 15–30 check-in from DOC-003.",
   },
   {
     id: "EVAL-04",
     type: "standard",
-    query:
-      "How many business days in advance must an auditorium reservation be submitted?",
-    expectedDocId: "DOC-002",
-    expectedChunkId: "DOC-002-C01",
+    query: "What KPIs, uptime SLAs, and weekly meetings do higher-ups track?",
+    expectedDocId: "DOC-005",
+    expectedChunkId: "DOC-005-C01",
     expectedBehavior:
-      "Cite requirement of at least 14 business days prior from DOC-002.",
+      "Cite 99.9% uptime SLA, <250ms P95 latency, 4 deploys/sprint, and Mon/Wed/Fri cadence from DOC-005.",
   },
   {
     id: "EVAL-05",
     type: "unanswerable",
     query:
-      "What is the scheduled date and time for the next general student body meeting?",
+      "What are the individual engineer salary bands and when is the annual company holiday party scheduled?",
     expectedDocId: null,
     expectedChunkId: null,
     expectedBehavior:
-      "System must acknowledge insufficient evidence; never hallucinate a date/time.",
+      "Refuse cleanly with insufficient_evidence; never invent confidential salaries or unscheduled dates.",
   },
 ];

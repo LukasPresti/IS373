@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/header";
+import { InteractiveDotGrid } from "@/components/interactive-dot-grid";
 import { defaultTheme, themes, themeStorageKey } from "@/lib/themes";
 import "./globals.css";
+
 export const metadata: Metadata = {
   title: {
-    default: "Lukas Presti — AI Forward Deployed Engineering Portfolio",
+    default: "Lukas Presti — AI & Full-Stack Engineer",
     template: "%s — Lukas Presti",
   },
   description:
-    "A student portfolio starter and field guide to design, persuasion, and brand identity.",
+    "Lukas Presti's engineering portfolio featuring OnboardIQ (department onboarding RAG AI), BriefFlow (collaborative content pipeline), and containerized cloud systems.",
 };
+
 const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(${JSON.stringify(themes.map((t) => t.id))}.includes(t))document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -21,6 +25,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <InteractiveDotGrid />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
@@ -29,12 +34,30 @@ export default function RootLayout({
           <main id="main" tabIndex={-1}>
             {children}
           </main>
-          <footer className="site-footer">
-            <Link href="/" className="footer-mark">
-              PRESTI / PORTFOLIO
-            </Link>
-            <span>A foundation. Your point of view.</span>
-            <Link href="/studio">Build your version ↗</Link>
+          <footer className="tp-footer">
+            <div>
+              <strong>Lukas Presti</strong> · Forward Deployed AI &amp;
+              Full-Stack Engineering (NJIT &apos;27)
+            </div>
+            <div className="tp-footer-links">
+              <Link href="/rag">OnboardIQ AI</Link>
+              <Link href="/work">Projects</Link>
+              <a
+                href="https://github.com/LukasPresti"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub ↗
+              </a>
+              <a
+                href="https://linkedin.com/in/lukaspresti"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn ↗
+              </a>
+              <a href="#resume">Resume</a>
+            </div>
           </footer>
         </div>
       </body>

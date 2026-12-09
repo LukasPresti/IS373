@@ -50,16 +50,18 @@ test("themes persist through navigation, reload, and synchronize across tabs", a
   await page.goto("/studio");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "brutalist");
   await page.getByRole("button", { name: /Swiss Precise/ }).click();
-  await expect(page.getByLabel("Color and design theme")).toHaveValue("swiss");
-  await page.getByRole("link", { name: "Work", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "swiss");
+  await page.goto("/work");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "swiss");
   await page.reload();
-  await expect(page.getByLabel("Color and design theme")).toHaveValue("swiss");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "swiss");
   const second = await context.newPage();
-  await second.goto("/");
-  await second.getByLabel("Color and design theme").selectOption("punk");
-  await expect(page.getByLabel("Color and design theme")).toHaveValue("punk");
-  await page.getByLabel("Color and design theme").selectOption("base");
+  await second.goto("/studio");
+  await expect(second.locator("html")).toHaveAttribute("data-theme", "swiss");
+  await second.getByRole("button", { name: /Punk DIY/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "punk");
+  await page.goto("/studio");
+  await page.getByRole("button", { name: /Base Neutral/ }).click();
   await expect(second.locator("html")).toHaveAttribute("data-theme", "base");
 });
 
@@ -69,10 +71,8 @@ test("invalid stored theme falls back and switching works without storage", asyn
   await page.addInitScript(() =>
     localStorage.setItem("is373-theme", "not-a-theme"),
   );
-  await page.goto("/");
-  await expect(page.getByLabel("Color and design theme")).toHaveValue(
-    "brutalist",
-  );
+  await page.goto("/studio");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "brutalist");
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", {
       get() {
@@ -81,7 +81,7 @@ test("invalid stored theme falls back and switching works without storage", asyn
     });
   });
   await page.reload();
-  await page.getByLabel("Color and design theme").selectOption("swiss");
+  await page.getByRole("button", { name: /Swiss Precise/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "swiss");
 });
 
@@ -120,12 +120,14 @@ for (const theme of ["brutalist", "base", "swiss", "punk"]) {
   test(`${theme}: responsive layout and accessible page controls`, async ({
     page,
   }) => {
-    await page.goto("/");
-    await page.getByLabel("Color and design theme").selectOption(theme);
+    await page.addInitScript((selectedTheme) => {
+      localStorage.setItem("is373-theme", selectedTheme);
+    }, theme);
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of [
         "/",
+        "/rag",
         "/studio",
         "/learn/design-styles",
         "/learn/archetypes",
@@ -142,6 +144,8 @@ for (const theme of ["brutalist", "base", "swiss", "punk"]) {
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const route of [
       "/",
+      "/rag",
+      "/work/individual-final",
       "/studio",
       "/learn/archetypes",
       "/learn/persuasion",
@@ -165,11 +169,11 @@ test("skip link is reachable by keyboard", async ({ page }) => {
   await expect(page.locator("main")).toBeFocused();
 });
 
-test("SQLite RAG API enforces visitor import 403 and passes 5-query benchmark", async ({
+test("OnboardIQ SQLite RAG API passes 5-query benchmark, answers department role queries, and supports live DB upsert + reset", async ({
   request,
 }) => {
-  const forbiddenImport = await request.post("/api/rag/import", { data: {} });
-  expect(forbiddenImport.status()).toBe(403);
+  const invalidImport = await request.post("/api/rag/import", { data: {} });
+  expect(invalidImport.status()).toBe(400);
 
   const evalRes = await request.get("/api/rag/eval");
   expect(evalRes.status()).toBe(200);
@@ -179,10 +183,37 @@ test("SQLite RAG API enforces visitor import 403 and passes 5-query benchmark", 
   expect(evalJson.meta.storageBackend).toBe("node:sqlite");
 
   const queryRes = await request.post("/api/rag/query", {
-    data: { query: "Who handles room bookings?" },
+    data: { query: "What does each individual role in the department own?" },
   });
   expect(queryRes.status()).toBe(200);
   const queryJson = await queryRes.json();
   expect(queryJson.status).toBe("grounded");
   expect(queryJson.citations[0].docId).toBe("DOC-002");
+
+  // Live Knowledge DB upsert + retrieval + clean reset
+  const upsertRes = await request.post("/api/rag/import", {
+    data: {
+      action: "upsert",
+      document: {
+        id: "DOC-006",
+        title: "Friday Team Lunch Guide",
+        author: "Operations Lead",
+        content:
+          "Every Friday at 12:30 PM Eastern, the department gathers at Ironbound Cafe on Central Avenue for team lunch.",
+      },
+    },
+  });
+  expect(upsertRes.status()).toBe(200);
+
+  const customQuery = await request.post("/api/rag/query", {
+    data: { query: "Where does the department gather for Friday team lunch?" },
+  });
+  const customJson = await customQuery.json();
+  expect(customJson.status).toBe("grounded");
+  expect(customJson.citations[0].docId).toBe("DOC-006");
+
+  const resetRes = await request.post("/api/rag/import", {
+    data: { action: "reset" },
+  });
+  expect(resetRes.status()).toBe(200);
 });

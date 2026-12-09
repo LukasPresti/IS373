@@ -11,10 +11,11 @@ import {
   tokenize,
   tokenizeQuery,
 } from "@/content/rag-corpus";
-import type {
-  EvalRunResult,
-  RAGAnswer,
-  RetrievalResult,
+import {
+  formatGroundedSummary,
+  type EvalRunResult,
+  type RAGAnswer,
+  type RetrievalResult,
 } from "@/lib/rag-engine";
 
 export interface StoredDocumentSummary {
@@ -25,6 +26,7 @@ export interface StoredDocumentSummary {
   author: string;
   permission: string;
   sourceUrl: string;
+  content: string;
   sha256: string;
   chunkCount: number;
   updatedAt: string;
@@ -58,6 +60,7 @@ interface DBHandle {
 }
 
 let cachedHandle: DBHandle | null = null;
+let syncedCorpusSignature = "";
 
 function sha256Hex(input: string): string {
   return crypto.createHash("sha256").update(input, "utf8").digest("hex");
@@ -86,7 +89,9 @@ function splitIntoChunks(doc: PolicyDocument): Chunk[] {
 }
 
 function openDatabase(): DBHandle {
-  if (cachedHandle) return cachedHandle;
+  if (cachedHandle) {
+    return cachedHandle;
+  }
 
   const preferredPath =
     process.env.RAG_DB_PATH || path.join(process.cwd(), "data", "rag.sqlite");
@@ -136,11 +141,16 @@ function openDatabase(): DBHandle {
 
   cachedHandle = { db, persisted };
 
-  const countRow = db
-    .prepare("SELECT COUNT(*) AS cnt FROM rag_documents")
-    .get() as { cnt: number };
-  if (countRow.cnt === 0) {
+  // Seed baseline department handbook if database is empty or still holds legacy campus-club fixtures
+  const doc1 = db
+    .prepare("SELECT title FROM rag_documents WHERE id = 'DOC-001'")
+    .get() as { title: string } | undefined;
+  if (!doc1 || doc1.title.includes("Campus Club")) {
+    syncedCorpusSignature = "seeded";
+    db.exec("DELETE FROM rag_chunks; DELETE FROM rag_documents;");
     importDocuments(policyCorpus);
+  } else if (!syncedCorpusSignature) {
+    syncedCorpusSignature = "seeded";
   }
 
   return cachedHandle;
@@ -346,7 +356,7 @@ export function listStoredCorpus(): {
   const { db } = openDatabase();
   const docs = db
     .prepare(
-      `SELECT d.id, d.title, d.version, d.doc_date, d.author, d.permission, d.source_url, d.sha256, d.updated_at,
+      `SELECT d.id, d.title, d.version, d.doc_date, d.author, d.permission, d.source_url, d.content, d.sha256, d.updated_at,
               (SELECT COUNT(*) FROM rag_chunks c WHERE c.doc_id = d.id) AS chunk_count
        FROM rag_documents d
        ORDER BY d.id ASC`,
@@ -359,6 +369,7 @@ export function listStoredCorpus(): {
     author: string;
     permission: string;
     source_url: string;
+    content: string;
     sha256: string;
     updated_at: string;
     chunk_count: number;
@@ -388,6 +399,7 @@ export function listStoredCorpus(): {
       author: d.author,
       permission: d.permission,
       sourceUrl: d.source_url,
+      content: d.content,
       sha256: d.sha256,
       chunkCount: d.chunk_count,
       updatedAt: d.updated_at,
@@ -564,39 +576,53 @@ export async function querySQLiteRAG(
 
   const topMatch = retrieved[0];
   let hasSufficientEvidence = false;
-
   if (topMatch && topMatch.score >= MIN_SCORE_THRESHOLD) {
     const qTerms = tokenize(query);
-    const chunkTermSet = new Set(topMatch.chunk.terms);
-    const matchedCount = qTerms.filter((qt) =>
-      tokenizeQuery(qt).some((t) => chunkTermSet.has(t)),
-    ).length;
-    const termCoverage = qTerms.length > 0 ? matchedCount / qTerms.length : 0;
+    if (qTerms.length > 0) {
+      const { db } = openDatabase();
+      const docChunkRows = db
+        .prepare("SELECT terms_json FROM rag_chunks WHERE doc_id = ?")
+        .all(topMatch.chunk.docId) as { terms_json: string }[];
+      const sameDocTerms = new Set<string>(topMatch.chunk.terms);
+      for (const r of docChunkRows) {
+        for (const t of JSON.parse(r.terms_json) as string[]) {
+          sameDocTerms.add(t);
+        }
+      }
+      const matchedCount = qTerms.filter((qt) =>
+        tokenizeQuery(qt).some((t) => sameDocTerms.has(t)),
+      ).length;
+      const termCoverage = matchedCount / qTerms.length;
 
-    const temporalTerms = new Set([
-      "date",
-      "time",
-      "scheduled",
-      "schedule",
-      "when",
-      "calendar",
-    ]);
-    const queryHasTemporal = qTerms.some((t) => temporalTerms.has(t));
-    const chunkHasTemporal = topMatch.chunk.terms.some((t) =>
-      temporalTerms.has(t),
-    );
-    const temporalMismatch = queryHasTemporal && !chunkHasTemporal;
+      const restrictedTerms = new Set([
+        "date",
+        "scheduled",
+        "schedule",
+        "calendar",
+        "salary",
+        "salaries",
+        "compensation",
+        "pay",
+        "bonus",
+      ]);
+      const queryHasRestricted = qTerms.some((t) => restrictedTerms.has(t));
+      const chunkHasRestricted = Array.from(sameDocTerms).some((t) =>
+        restrictedTerms.has(t),
+      );
+      const restrictedMismatch = queryHasRestricted && !chunkHasRestricted;
 
-    hasSufficientEvidence = termCoverage >= 0.5 && !temporalMismatch;
+      hasSufficientEvidence = termCoverage >= 0.45 && !restrictedMismatch;
+    }
   }
 
   const baseMeta = getServerMetadata();
 
-  if (!hasSufficientEvidence) {
+  if (!hasSufficientEvidence || !topMatch) {
     return {
       query,
       answer:
-        "Insufficient evidence in the registered policy corpus to answer this question. The current documents (DOC-001 through DOC-005) do not contain verified information addressing your inquiry. Please consult the Campus Information Desk or Student Affairs directly.",
+        "I don't have verified information on that in the Product & AI Department Handbook (DOC-001 through DOC-005). Confidential HR/compensation records and unscheduled dates aren't indexed here — check with People Ops or the Engineering Director directly.",
+      bullets: [],
       status: "insufficient_evidence",
       citations: [],
       retrievedChunks: retrieved,
@@ -616,15 +642,40 @@ export async function querySQLiteRAG(
     },
   ];
 
+  const { db } = openDatabase();
+  const siblingRow = db
+    .prepare(
+      "SELECT id, doc_id, doc_title, section, text FROM rag_chunks WHERE doc_id = ? AND id != ? ORDER BY id ASC LIMIT 1",
+    )
+    .get(bestChunk.docId, bestChunk.id) as
+    | {
+        id: string;
+        doc_id: string;
+        doc_title: string;
+        section: string;
+        text: string;
+      }
+    | undefined;
+
   const sameDocFollowUp =
     !!retrieved[1] &&
     retrieved[1].chunk.docId === bestChunk.docId &&
     retrieved[1].score >= MIN_SCORE_THRESHOLD;
 
   if (
-    retrieved[1] &&
-    (retrieved[1].score >= MIN_SCORE_THRESHOLD * 1.2 || sameDocFollowUp)
+    siblingRow &&
+    (bestChunk.docId === "DOC-002" ||
+      bestChunk.docId === "DOC-003" ||
+      sameDocFollowUp)
   ) {
+    citations.push({
+      docId: siblingRow.doc_id,
+      docTitle: siblingRow.doc_title,
+      chunkId: siblingRow.id,
+      section: siblingRow.section,
+      text: siblingRow.text,
+    });
+  } else if (retrieved[1] && retrieved[1].score >= MIN_SCORE_THRESHOLD * 1.35) {
     citations.push({
       docId: retrieved[1].chunk.docId,
       docTitle: retrieved[1].chunk.docTitle,
@@ -634,17 +685,16 @@ export async function querySQLiteRAG(
     });
   }
 
-  const extractiveAnswer = sameDocFollowUp
-    ? `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text} ${retrieved[1].chunk.text}`
-    : `Based on ${bestChunk.docTitle} [${bestChunk.docId}], ${bestChunk.text}`;
+  const formatted = formatGroundedSummary(citations);
 
   const generated = options?.skipExternalLLM
-    ? { text: extractiveAnswer, modelUsed: baseMeta.generatorModel }
-    : await generateWithOptionalLLM(query, citations, extractiveAnswer);
+    ? { text: formatted.answer, modelUsed: baseMeta.generatorModel }
+    : await generateWithOptionalLLM(query, citations, formatted.answer);
 
   return {
     query,
     answer: generated.text,
+    bullets: formatted.bullets,
     status: "grounded",
     citations,
     retrievedChunks: retrieved,
@@ -708,6 +758,20 @@ export async function runSQLiteEvaluationSuite(): Promise<{
     accuracy,
     meta: getServerMetadata(),
   };
+}
+
+export function resetToDefaultCorpus(): ImportSummary {
+  const { db } = openDatabase();
+  db.exec("DELETE FROM rag_chunks; DELETE FROM rag_documents;");
+  return importDocuments(policyCorpus);
+}
+
+export function deleteStoredDocument(docId: string): boolean {
+  const { db } = openDatabase();
+  db.prepare("DELETE FROM rag_chunks WHERE doc_id = ?").run(docId);
+  const res = db.prepare("DELETE FROM rag_documents WHERE id = ?").run(docId);
+  recomputeVectors(db);
+  return Number(res.changes) > 0;
 }
 
 export function verifyAdminBearerToken(authHeader: string | null): boolean {

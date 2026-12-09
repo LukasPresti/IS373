@@ -12,20 +12,22 @@ This is the portfolio and RAG app development phase of IS373. The working app is
 
 | Location | Responsibility |
 | --- | --- |
-| `src/content/portfolio.ts` | Profile text, project records, and status definitions |
-| `src/content/rag-corpus.ts` | 5 synthetic policy documents, chunk tokenizer, and 5 evaluation test cases |
-| `src/lib/rag-engine.ts` | Shared TF-IDF vector retrieval engine, grounded answer synthesis, and client fallback |
-| `src/lib/rag-sqlite-store.ts` | Server-side `node:sqlite` persistent store, SHA-256 deduplicated import, admin auth check, and optional Gemini/Groq adapter |
-| `src/app/api/rag/*` | Server Route Handlers (`corpus`, `query` with 30/min rate limit, `eval`, and `import` with `403` admin guard) |
-| `src/components/rag-interface.tsx` | Interactive tabbed RAG interface (Chat, 5-Query Eval Bench, Corpus Inspector) |
-| `src/app/rag/page.tsx` | Dedicated route for Deliverable 2 RAG Application |
-| `src/app/page.tsx` | Homepage message and selected work with dynamic status badges |
-| `src/app/about/page.tsx` | About presentation and contact routes (Email, GitHub, LinkedIn) |
+| `src/content/portfolio.ts` | Profile text, project records (`OnboardIQ`, `BriefFlow`), and status definitions |
+| `src/content/rag-corpus.ts` | 5 Department Handbook documents (`DOC-001`–`DOC-005`), chunk tokenizer, synonyms, and 5 evaluation test cases |
+| `src/lib/rag-engine.ts` | Shared TF-IDF vector retrieval engine, bulleted grounded answer synthesis, and client fallback |
+| `src/lib/rag-sqlite-store.ts` | Server-side `node:sqlite` persistent store, live `upsert`/`delete`/`reset` knowledge-base mutations, SHA-256 deduplication, and optional Gemini/Groq adapter |
+| `src/app/api/rag/*` | Server Route Handlers (`corpus`, `query` with 30/min rate limit, `eval`, and `import` with 20/min rate-limited `upsert`/`delete`/`reset`) |
+| `src/components/rag-interface.tsx` | Claude/ChatGPT-style `OnboardIQ 2.4` AI platform workspace (New Hire / Higher-Up chips, left-sidebar live SQLite Knowledge DB updater, clickable source reader drawer, and 5-query eval modal) |
+| `src/app/rag/page.tsx` | Dedicated dynamic route for Deliverable 2 (`OnboardIQ`) |
+| `src/components/scrolly-home.tsx` | 3-screen full-page GPU-composited scrollytelling deck (Scroll 1: Elevator Pitch + What I Bring; Scroll 2: `BriefFlow` Group Project; Scroll 3: 3 Shipped Engineering Projects) |
+| `src/components/interactive-dot-grid.tsx` | Cursor-reactive radial sky-blue dot-matrix background backdrop |
+| `src/app/page.tsx` | Homepage entry rendering `ScrollyHome` |
+| `src/app/about/page.tsx` | About presentation and contact routes (GitHub, LinkedIn) |
 | `src/app/work/page.tsx` | Work index with Individual Final overview callout |
-| `src/app/work/individual-final/page.tsx` | Combined Individual Final submission page linking Deliverables 1 & 2 articles, Issue #1 peer review, live RAG app, and source code |
-| `src/app/work/[slug]/page.tsx` | Dynamic case-study template with status callouts, demo, record, and issue links |
-| `src/app/layout.tsx` | Shared shell, metadata, footer, initial theme script |
-| `src/components/header.tsx` | Brand and navigation (includes `/rag` route link) |
+| `src/app/work/individual-final/page.tsx` | Combined Individual Final submission page linking Deliverables 1 & 2 articles, Issue #1 peer review, live `OnboardIQ` app, and source code |
+| `src/app/work/[slug]/page.tsx` | Dynamic case-study template with bento cards, status badges, demo, record, and issue links |
+| `src/app/layout.tsx` | Shared shell, metadata, interactive dot backdrop, footer, initial theme script |
+| `src/components/header.tsx` | Minimal floating pill navbar (`Portfolio`, `● OnboardIQ AI`, emphasized `Group Project`) |
 | `src/lib/themes.ts` | Theme registry and default |
 | `src/app/globals.css` | Semantic theme tokens and shared responsive styles |
 | `src/components/ui/button.tsx` | Owned shadcn-compatible button |
@@ -78,7 +80,11 @@ Checks run and results:
 - Peer review (via a classmate's Claude AI model using docs/peer-review-kit.md) found everyday RAG questions wrongly refused; retrieval now stems words, drops filler, maps "book"→"reservation", uses cutoff 0.10 and 50% word coverage, and quotes a same-document follow-up chunk (both engines). Everyday-wording tests added to project 2/tests/rag.test.js. Site title now "Lukas Presti — AI Forward Deployed Engineering Portfolio".
 - Added server-side SQLite RAG persistence (`src/lib/rag-sqlite-store.ts`), `/api/rag/*` Route Handlers (`corpus`, `query` with 30/min IP rate limit, `eval`, and `import` with `403` admin bearer-token guard), inline system diagram & stored chunk JSON in `docs/rag-technical-research.md`, Research Review Index in `README.md`, aligned Deliverable 3 case study wording, fixed Prettier formatting for GitHub Actions CI, and documented peer review resolution in GitHub Issue #1.
 - Pushed to github.com/LukasPresti/IS373 (git remote "lukas") and redeployed blandbred.org with persistent `/app/data/rag.sqlite` volume.
+2026-12-08 Demo Day UI/UX & OnboardIQ Overhaul:
+- Overhauled portfolio UI into a Deep Navy & Sky Blue 3-screen GPU-composited scrollytelling deck (`src/components/scrolly-home.tsx`) with an interactive cursor-reactive sky-blue dot backdrop (`src/components/interactive-dot-grid.tsx`) designed for a 15-second recruiter elevator pitch.
+- Pivoted Deliverable 2 (`/rag`) to **OnboardIQ 2.4**: a Claude/ChatGPT-style Department Onboarding & Executive Knowledge AI backed by a 5-document Product & AI Department Handbook (`DOC-001`–`DOC-005`) in `node:sqlite`, including a live left-sidebar `Update Knowledge DB` panel (`upsert`/`delete`/`reset`, capped at 25 docs and 4,000 chars/doc), clickable source reader drawer, zero-hallucination salary/unrecorded refusals, and a `5/5` ground-truth evaluation modal (`/api/rag/eval`).
+- Updated case study routes (`/work/individual-final`, `/work/[slug]`) and Playwright E2E + WCAG accessibility suite (`tests/portfolio.spec.ts`) to cover all routes, themes, live SQLite queries, and live DB `upsert`/`reset`.
 Known limitations / checks not run:
-- Full browser suite requires local dev server on port 3100.
-Next bounded task: Review submission text for Canvas stage reviews and deploy container to DigitalOcean droplet.
+- None; full `npm run check`, `npm run build`, GitHub Actions Playwright CI, and hosted `blandbred.org` deployment verified.
+Next bounded task: Present live Demo Day walkthrough from `https://blandbred.org` and `https://blandbred.org/work/individual-final`.
 ```

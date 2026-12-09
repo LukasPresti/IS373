@@ -1,325 +1,267 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export const metadata = {
-  title: "Individual Final — Portfolio & Grounded RAG Assistant",
+  title: "Individual Final — Portfolio & OnboardIQ RAG AI",
   description:
-    "Combined IS373 Individual Final page linking the career-informed portfolio article and the SQLite-backed RAG Policy Assistant article, peer review Issue #1 changes, live demos, and source code.",
+    "Combined IS373 Individual Final page linking the recruiter-speed portfolio article and the OnboardIQ SQLite RAG AI article, peer review Issue #1 changes, live demos, and source code.",
 };
 
 export default function IndividualFinalPage() {
   return (
-    <div className="section-pad">
-      <Link className="text-link" href="/work">
-        ← All work &amp; case studies
-      </Link>
-
-      <div className="page-intro">
-        <p className="eyebrow">
-          IS373 INDIVIDUAL FINAL / DELIVERABLES 1 &amp; 2
-        </p>
-        <h1>Career-Informed Portfolio &amp; Grounded RAG Assistant</h1>
-        <p className="intro-copy">
-          One combined overview linking my two individual project articles,
-          employer-driven design decisions, SQLite retrieval-to-citation trace,
-          classmate peer review (GitHub Issue #1) and resulting fixes, live
-          interactive routes, and repository source code.
-        </p>
-      </div>
-
-      <div
-        className="callout"
-        style={{ marginTop: "1.5rem", marginBottom: "2rem" }}
-      >
-        <strong>Two Individual Project Articles Linked From This Page</strong>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: "1.25rem",
-            marginTop: "1rem",
-          }}
-        >
+    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+      <div className="tp-card tp-card-pitch">
+        <div>
           <div
             style={{
-              padding: "1.25rem",
-              border: "1px solid var(--border)",
-              background: "var(--background)",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "10px",
+              marginBottom: "12px",
             }}
           >
-            <p className="eyebrow">DELIVERABLE 1 ARTICLE</p>
-            <h2 style={{ fontSize: "1.35rem", marginTop: "0.35rem" }}>
-              1. Portfolio + Career Research
-            </h2>
-            <p style={{ fontSize: "0.92rem", marginTop: "0.5rem" }}>
-              Target role (AI Forward Deployed Engineer), three live employer
-              postings (Palantir FDSE Intern, OpenAI NYC FDE, Anthropic Product
-              Engineer), Evidence-First layout choice, and accessibility checks.
-            </p>
-            <div
-              className="button-row"
-              style={{ marginTop: "0.85rem", flexWrap: "wrap" }}
-            >
-              <Button asChild>
-                <Link href="/work/portfolio-career-research">
-                  Read Portfolio Article ↗
-                </Link>
-              </Button>
-              <a
-                className="text-link"
-                href="https://github.com/LukasPresti/IS373/blob/main/docs/career-research.md"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Career research record ↗
-              </a>
-            </div>
+            <span className="tp-badge">
+              <span className="tp-live-dot" aria-hidden="true" />
+              IS373 Individual Final · Deliverables 1 &amp; 2
+            </span>
+            <Link href="/" className="tp-pill-btn">
+              ← Back to Portfolio Deck
+            </Link>
           </div>
 
-          <div
-            style={{
-              padding: "1.25rem",
-              border: "1px solid var(--border)",
-              background: "var(--background)",
-            }}
+          <h1 className="tp-hero-title">
+            Recruiter-Speed Portfolio &amp;{" "}
+            <span className="tp-hero-highlight">OnboardIQ RAG AI</span>
+          </h1>
+          <p className="tp-hero-sub" style={{ marginTop: "12px" }}>
+            Combined technical overview linking both individual project
+            articles, employer-informed design decisions, the live{" "}
+            <code>node:sqlite</code> retrieval-to-citation pipeline, classmate{" "}
+            <strong>Tizz</strong>&apos;s peer review (GitHub Issue #1) and
+            resulting improvements, live demos, and source code.
+          </p>
+        </div>
+
+        <div className="tp-cta-row">
+          <Link href="/rag" className="tp-btn-lg tp-btn-lg-primary">
+            Try OnboardIQ AI (/rag) →
+          </Link>
+          <Link href="/" className="tp-btn-lg">
+            3-Screen Portfolio (/)
+          </Link>
+          <a
+            href="https://github.com/LukasPresti/IS373"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tp-btn-lg"
           >
-            <p className="eyebrow">DELIVERABLE 2 ARTICLE</p>
-            <h2 style={{ fontSize: "1.35rem", marginTop: "0.35rem" }}>
-              2. Grounded RAG Policy Assistant
-            </h2>
-            <p style={{ fontSize: "0.92rem", marginTop: "0.5rem" }}>
-              Vector vs. graph retrieval analysis, 5 permitted synthetic policy
-              documents in SQLite, chunking &amp; citation trace, 5-query
-              evaluation bench, and missing-evidence refusal guardrails.
-            </p>
-            <div
-              className="button-row"
-              style={{ marginTop: "0.85rem", flexWrap: "wrap" }}
-            >
-              <Button asChild>
-                <Link href="/work/rag-policy-assistant">
-                  Read RAG App Article ↗
-                </Link>
-              </Button>
-              <Link className="text-link" href="/rag">
-                Try Live RAG App (/rag) ↗
-              </Link>
-              <a
-                className="text-link"
-                href="https://github.com/LukasPresti/IS373/blob/main/docs/rag-technical-research.md"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                RAG technical record ↗
-              </a>
-            </div>
-          </div>
+            GitHub Repo ↗
+          </a>
+          <a
+            href="https://github.com/LukasPresti/IS373/issues/1"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tp-btn-lg"
+          >
+            Peer Review Issue #1 (Tizz) ↗
+          </a>
+          <a
+            href="/api/rag/eval"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tp-btn-lg"
+          >
+            Live Eval JSON (5/5) ↗
+          </a>
         </div>
       </div>
 
-      <div
-        className="button-row"
-        style={{ marginBottom: "2.5rem", flexWrap: "wrap" }}
-      >
-        <Link
-          className="text-link"
-          href="/rag"
-          style={{ fontWeight: 700, textDecoration: "underline" }}
-        >
-          Try Live RAG Policy Assistant (/rag) ↗
-        </Link>
-        <Link className="text-link" href="/">
-          Open Hosted Portfolio Homepage ↗
-        </Link>
-        <a
-          className="text-link"
-          href="https://github.com/LukasPresti/IS373"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub Repository (Code &amp; Tests) ↗
-        </a>
-        <a
-          className="text-link"
-          href="https://github.com/LukasPresti/IS373/issues/1"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Peer Review Issue #1 (Classmate Tizz) ↗
-        </a>
-        <a
-          className="text-link"
-          href="https://github.com/LukasPresti/IS373/actions"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub Actions CI Checks ↗
-        </a>
-        <a
-          className="text-link"
-          href="/api/rag/corpus"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Live SQLite Import JSON (/api/rag/corpus) ↗
-        </a>
+      {/* Direct Links to Both Required Individual Articles */}
+      <div className="tp-projects-bento">
+        <article className="tp-card tp-card-interactive">
+          <span className="tp-kicker">Deliverable 1 Article</span>
+          <h2 style={{ fontSize: "1.45rem", marginTop: "6px" }}>
+            1. Portfolio + Career Research
+          </h2>
+          <p
+            style={{
+              fontSize: "0.92rem",
+              color: "var(--muted-foreground)",
+              marginTop: "8px",
+            }}
+          >
+            Target role (<strong>AI Forward Deployed Engineer</strong>), 3
+            verified employer postings (Palantir FDSE Intern, OpenAI NYC FDE,
+            Anthropic Product Engineer), 15-second scrollytelling elevator-pitch
+            design, and WCAG accessibility checks.
+          </p>
+          <div className="tp-cta-row" style={{ marginTop: "16px" }}>
+            <Link
+              href="/work/portfolio-career-research"
+              className="tp-btn-lg tp-btn-lg-primary"
+            >
+              Read Portfolio Article →
+            </Link>
+            <a
+              href="https://github.com/LukasPresti/IS373/blob/main/docs/career-research.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tp-btn-lg"
+            >
+              Research Record ↗
+            </a>
+          </div>
+        </article>
+
+        <article className="tp-card tp-card-interactive">
+          <span className="tp-kicker">Deliverable 2 Article</span>
+          <h2 style={{ fontSize: "1.45rem", marginTop: "6px" }}>
+            2. OnboardIQ — Department RAG AI
+          </h2>
+          <p
+            style={{
+              fontSize: "0.92rem",
+              color: "var(--muted-foreground)",
+              marginTop: "8px",
+            }}
+          >
+            Vector vs. graph comparison, 5 Department Handbook sources (
+            <code>DOC-001</code>–<code>DOC-005</code>) in{" "}
+            <code>node:sqlite</code>, live sidebar knowledge-base updater,
+            clickable chunk citations, 5/5 eval bench, and refusal guards.
+          </p>
+          <div className="tp-cta-row" style={{ marginTop: "16px" }}>
+            <Link
+              href="/work/rag-policy-assistant"
+              className="tp-btn-lg tp-btn-lg-primary"
+            >
+              Read RAG App Article →
+            </Link>
+            <Link href="/rag" className="tp-btn-lg">
+              Open OnboardIQ →
+            </Link>
+            <a
+              href="https://github.com/LukasPresti/IS373/blob/main/docs/rag-technical-research.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tp-btn-lg"
+            >
+              RAG Record ↗
+            </a>
+          </div>
+        </article>
       </div>
 
-      <div className="case-sections">
-        <section>
-          <p className="eyebrow">01 / DELIVERABLE 1 — WHAT I BUILT &amp; WHY</p>
-          <h2>Employer-Driven Portfolio Design</h2>
-          <p>
-            <strong>Target role &amp; reader:</strong> Engineering hiring
-            managers and technical recruiters evaluating candidates for{" "}
-            <strong>AI Forward Deployed Engineering (FDE)</strong> and Applied
-            AI internships (eligible as a December 2027 graduate).
-          </p>
-          <p>
-            <strong>Employer evidence behind design:</strong> Comparing{" "}
+      {/* Concise 4-Card Summary Grid Matching Final Rubric */}
+      <div className="tp-projects-bento">
+        <section className="tp-card">
+          <span className="tp-kicker">01 / Portfolio &amp; Employer Fit</span>
+          <h2 style={{ fontSize: "1.25rem", marginTop: "6px" }}>
+            Why a 3-Scroll Elevator Pitch
+          </h2>
+          <p
+            style={{
+              fontSize: "0.9rem",
+              color: "var(--muted-foreground)",
+              marginTop: "8px",
+            }}
+          >
+            Comparing{" "}
             <a
-              className="text-link"
               href="https://jobs.lever.co/palantir/4d29249a-d7e8-4c39-880d-3b35d7b2f6f6"
               target="_blank"
               rel="noopener noreferrer"
+              style={{ color: "var(--primary)", textDecoration: "underline" }}
             >
-              Palantir’s Commercial FDSE Internship
+              Palantir&apos;s FDSE Internship
             </a>{" "}
-            (end-to-end problem ownership and production LLM tools) alongside
-            OpenAI’s NYC FDE role (systems{" "}
-            <em>
-              “where correctness, latency, explainability, and control matter”
-            </em>
-            ) and Anthropic’s Full-Stack Product Engineer posting led me to
-            choose an <strong>Evidence-First layout</strong> over a narrative
-            bio. The homepage states my target role immediately, places{" "}
-            <code>/rag</code> in the top navigation bar for one-click technical
-            verification, and marks unfinished or sample work honestly (such as{" "}
+            with OpenAI NYC FDE (
+            <em>&ldquo;correctness, latency, explainability&rdquo;</em>) and
+            Anthropic Product Engineer showed recruiters scan for working AI
+            products and deployment ownership in seconds. Scroll 1 pitches my
+            value, Scroll 2 spotlights my{" "}
             <Link
-              className="text-link"
               href="/work/collaborative-content-engine"
+              style={{ color: "var(--primary)", textDecoration: "underline" }}
             >
-              Deliverable 3 — In Progress
+              BriefFlow Group Project
             </Link>{" "}
-            and the starter teaching briefs).
+            ownership, and Scroll 3 links my shipped FastAPI, VPS, and CI apps.
           </p>
         </section>
 
-        <section>
-          <p className="eyebrow">02 / DELIVERABLE 2 — WHAT I BUILT &amp; WHY</p>
-          <h2>SQLite RAG Architecture, Vector vs. Graph &amp; Source Trace</h2>
-          <p>
-            <strong>Vector vs. graph decision:</strong> I compared dense vector
-            retrieval, entity-relationship graph traversal, and lexical keyword
-            search. Because our 5 permitted synthetic campus policy documents (
-            <code>DOC-001</code>–<code>DOC-005</code>) consist of self-contained
-            operational clauses (and even ownership question{" "}
-            <code>EVAL-03</code> is answered by one passage in{" "}
-            <code>DOC-004-C01</code>), passage-level vector scoring fits better
-            than maintaining a separate entity-extraction graph.
-          </p>
-          <p>
-            <strong>
-              Source → import → SQLite storage → retrieval → citation:
-            </strong>{" "}
-            Documents are imported via <code>POST /api/rag/import</code>{" "}
-            (guarded by <code>RAG_ADMIN_TOKEN</code>, returning HTTP{" "}
-            <code>403</code> to visitors) with SHA-256 deduplication into{" "}
-            <code>/opt/is373-app/data/rag.sqlite</code> (
-            <code>node:sqlite</code>, verified persistent across{" "}
-            <code>docker restart</code>). Asking{" "}
-            <em>
-              “How many business days in advance must an auditorium reservation
-              be submitted?”
-            </em>{" "}
-            retrieves stored chunk <code>DOC-002-C01</code> at similarity score{" "}
-            <code>0.4859</code>, cites <code>[DOC-002]</code> (14 business days
-            prior via the Campus Reservation Portal), and lets the user click{" "}
-            <strong>Open source document [DOC-002]</strong> to inspect the full
-            policy text. Missing-evidence queries (such as meeting dates omitted
-            from all 5 docs or a club president’s personal phone number) trigger
-            an explicit <code>insufficient_evidence</code> refusal with zero
-            hallucinations.
+        <section className="tp-card">
+          <span className="tp-kicker">02 / Vector vs. Graph &amp; Trace</span>
+          <h2 style={{ fontSize: "1.25rem", marginTop: "6px" }}>
+            SQLite Ingestion → Citation → Refusal
+          </h2>
+          <p
+            style={{
+              fontSize: "0.9rem",
+              color: "var(--muted-foreground)",
+              marginTop: "8px",
+            }}
+          >
+            Passage-level TF-IDF vector search fits self-contained department
+            playbooks better than an entity graph without exceeding our
+            458&nbsp;MB VPS RAM budget. Anyone can add or edit handbook docs
+            live via <code>POST /api/rag/import</code> into{" "}
+            <code>/opt/is373-app/data/rag.sqlite</code>, query role ownership (
+            <code>DOC-002-C01</code>) with clickable source reader drawers, and
+            verify zero-hallucination refusals on confidential salary queries.
           </p>
         </section>
 
-        <section>
-          <p className="eyebrow">03 / PEER REVIEW &amp; VERIFIED CHANGES</p>
-          <h2>GitHub Issue #1 (Classmate Tizz) → Fix → Retest</h2>
-          <p>
-            On December 7, 2026, classmate <strong>Tizz</strong> ran the 7-task
-            first-time visitor walkthrough against <code>blandbred.org</code>{" "}
-            using Tizz’s Claude AI model (documented in{" "}
+        <section className="tp-card">
+          <span className="tp-kicker">03 / Peer Review (Issue #1)</span>
+          <h2 style={{ fontSize: "1.25rem", marginTop: "6px" }}>
+            Classmate Tizz&apos;s Walkthrough &amp; Fixes
+          </h2>
+          <p
+            style={{
+              fontSize: "0.9rem",
+              color: "var(--muted-foreground)",
+              marginTop: "8px",
+            }}
+          >
+            Classmate <strong>Tizz</strong>&apos;s Dec 7 review (
             <a
-              className="text-link"
               href="https://github.com/LukasPresti/IS373/issues/1"
               target="_blank"
               rel="noopener noreferrer"
+              style={{ color: "var(--primary)", textDecoration: "underline" }}
             >
-              GitHub Issue #1 ↗
+              Issue #1
             </a>
-            ). Tizz’s review uncovered three concrete problems: (1) 3 of 4
-            natural-wording policy questions (
-            <em>“Who handles room bookings?”</em>,{" "}
-            <em>“How much are club dues?”</em>,{" "}
-            <em>“Who do I talk to if someone in my club is bullying me?”</em>)
-            were wrongly refused; (2) the browser <code>&lt;title&gt;</code>{" "}
-            still read starter text; and (3) the repository link was not yet
-            pushed.
-          </p>
-          <p>
-            <strong>Changes &amp; retest:</strong> I added light stemming,
-            conversational stop-word removal, domain synonym mapping (
-            <code>book</code> → <code>reservation</code>), a 50% meaningful-word
-            coverage rule (preventing office phone numbers from answering
-            student-president phone queries), server-side{" "}
-            <code>node:sqlite</code> persistence with <code>403</code> import
-            protection, and updated page metadata titles. Retesting passed{" "}
-            <code>5/5</code> on the hosted benchmark (
-            <a
-              className="text-link"
-              href="/api/rag/eval"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              /api/rag/eval ↗
-            </a>
-            ), <code>15/15</code> on the wider everyday + missing-evidence set,
-            and all checks in GitHub Actions CI.
+            ) exposed false refusals on everyday phrasing, starter{" "}
+            <code>&lt;title&gt;</code> tags, and dense page copy. I added
+            stemming, domain synonyms, a 50% meaningful-word coverage rule,
+            personalized metadata, and overhauled the UI into{" "}
+            <strong>OnboardIQ</strong> — passing <code>5/5</code> on{" "}
+            <code>/api/rag/eval</code> and all GitHub Actions CI checks.
           </p>
         </section>
 
-        <section>
-          <p className="eyebrow">
-            04 / HONEST LIMITS, AI HELP &amp; NEXT STEPS
-          </p>
-          <h2>System Boundaries &amp; Individual Ownership</h2>
-          <p>
-            <strong>Honest stand-ins &amp; limits:</strong> To stay safely
-            inside our DigitalOcean droplet’s 458 MB total RAM without paid API
-            bills, retrieval uses sparse TF-IDF vectors in SQLite rather than
-            dense neural embeddings, and answers default to deterministic
-            passage quoting (<code>extractive-citation-v1</code>) unless a
-            server-side <code>GEMINI_API_KEY</code> or <code>GROQ_API_KEY</code>{" "}
-            is configured. One single-word boilerplate overlap limit remains
-            documented as a test to-do (<em>“Where is the campus gym?”</em>{" "}
-            matches <code>DOC-005</code> on <em>“campus”</em>).
-          </p>
-          <p>
-            <strong>AI collaboration &amp; own contribution:</strong> I used AI
-            assistants (Antigravity, Claude Code) for implementation
-            scaffolding, test automation, and record formatting, while
-            personally selecting the FDE direction, verifying live employer
-            postings, running Docker and Traefik deployments on{" "}
-            <code>blandbred.org</code>, and validating every local, CI, and
-            hosted check. Group work is presented separately on{" "}
-            <Link
-              className="text-link"
-              href="/work/collaborative-content-engine"
-            >
-              /work/collaborative-content-engine ↗
-            </Link>
-            .
+        <section className="tp-card">
+          <span className="tp-kicker">04 / Limits &amp; Ownership</span>
+          <h2 style={{ fontSize: "1.25rem", marginTop: "6px" }}>
+            Honest Boundaries &amp; My Contribution
+          </h2>
+          <p
+            style={{
+              fontSize: "0.9rem",
+              color: "var(--muted-foreground)",
+              marginTop: "8px",
+            }}
+          >
+            To run reliably inside 458&nbsp;MB RAM with zero API cost, retrieval
+            uses sparse TF-IDF vectors in SQLite and deterministic bulleted
+            extractive synthesis (with optional <code>GEMINI_API_KEY</code> /{" "}
+            <code>GROQ_API_KEY</code> support) plus a 25-doc public sandbox cap.
+            AI assisted with UI/test scaffolding; I directed the product pivot,
+            verified every employer source, and deployed Docker + Traefik SSL on{" "}
+            <code>blandbred.org</code>.
           </p>
         </section>
       </div>

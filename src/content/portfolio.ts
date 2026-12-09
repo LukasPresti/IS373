@@ -19,9 +19,9 @@ export interface ProjectRecord {
 
 export const portfolio = {
   name: "Lukas Presti",
-  role: "AI Forward Deployed Engineer",
+  role: "AI Forward Deployed & Full-Stack Engineer",
   intro:
-    "I bridge complex AI capabilities and enterprise workflows by building reliable, evaluated retrieval systems and containerized web applications. Focused on grounded data pipelines, automated CI/CD testing, and transparent user interfaces.",
+    "I turn messy team knowledge into fast, cited AI assistants and containerized full-stack products — built with SQLite, Next.js, FastAPI, Docker, and Traefik HTTPS.",
   email: "",
   github: "https://github.com/LukasPresti",
   linkedin: "https://linkedin.com/in/lukaspresti",
@@ -30,22 +30,22 @@ export const portfolio = {
 export const projects: ProjectRecord[] = [
   {
     slug: "portfolio-career-research",
-    title: "Evidence-First FDE Portfolio & Career Research",
-    discipline: "Career Research / Web Systems Architecture",
+    title: "Recruiter-Speed Scrollytelling Portfolio & Career Research",
+    discipline: "Career Research / Full-Stack UI Architecture",
     status: "Deliverable 1 — Hosted Portfolio & Career Research",
     image: "/styles/swiss.svg",
     imageAlt:
-      "Swiss typographic grid composition representing structured evidence-first information architecture",
+      "Structured dark bento layout representing recruiter-speed engineering portfolio architecture",
     summary:
-      "A containerized Next.js portfolio designed from three verified AI engineering job postings to surface verifiable code, tests, and live retrieval traces within 15 seconds.",
+      "A 3-screen scrollytelling engineering portfolio built for a 15-second recruiter scan — surfacing live AI software, collaborative team infrastructure, and shipped code above the fold.",
     problem:
-      "Technical recruiters and Forward Deployed Engineering (FDE) hiring managers review dozens of student sites daily. Narrative-heavy portfolios bury working software, architectural trade-offs, and honest system boundaries.",
+      "Technical recruiters and Forward Deployed Engineering (FDE) hiring managers skim dozens of portfolios on a commute. Dense academic walls of text bury working software, clear ownership boundaries, and live demos.",
     process:
-      "Analyzed three live postings across two role families: Palantir FDSE Internship (eligible Dec 2027 grad), OpenAI NYC FDE (senior reference), and Anthropic Full-Stack Product Engineer (senior reference). Compared FDE vs. Product Engineering directions and Evidence-First vs. Narrative layouts. Adopted the Sage brand archetype, placed live /rag navigation and status-badged project cards above the fold, and labeled in-progress and sample briefs transparently.",
+      "Compared three live postings across two directions: Palantir Commercial FDSE Internship (eligible Dec 2027 grad), OpenAI NYC FDE, and Anthropic Full-Stack Product Engineer. Iterated from an initial document-heavy layout — following classmate Tizz's peer review (GitHub Issue #1) and live demo feedback — to a dark navy 3-slide scrollytelling deck featuring an interactive cursor-lit dot canvas, direct GitHub/LinkedIn/Resume actions, and emphasized Group Project navigation.",
     outcome:
-      "Hosted on DigitalOcean behind Traefik HTTPS at blandbred.org with multi-theme WCAG 2.1 AA accessibility, green GitHub Actions CI, and classmate peer review by Tizz (GitHub Issue #1) that drove metadata title and repository link fixes.",
+      "Hosted on DigitalOcean behind Traefik HTTPS at blandbred.org with WCAG 2.1 AA accessibility, responsive mobile fallback, automated Playwright + GitHub Actions CI gates, and zero-click visual hierarchy.",
     reflection:
-      "Which concrete check best proves to an engineering hiring manager that an AI-assisted portfolio reflects the candidate's own architectural judgment rather than unverified boilerplate?",
+      "Which concrete check best proves to an engineering hiring manager on a 15-second scan that an AI-assisted portfolio reflects the candidate's own architectural judgment?",
     repoUrl: "https://github.com/LukasPresti/IS373",
     demoUrl: "https://blandbred.org",
     recordUrl:
@@ -54,22 +54,22 @@ export const projects: ProjectRecord[] = [
   },
   {
     slug: "rag-policy-assistant",
-    title: "Grounded RAG Policy Assistant",
-    discipline: "AI Engineering / Retrieval Systems",
-    status: "Deliverable 2 — Working RAG Application",
+    title: "OnboardIQ — Department Onboarding & Executive RAG AI",
+    discipline: "AI Engineering / Grounded Retrieval Systems",
+    status: "Deliverable 2 — Working SQLite RAG Platform",
     image: "/styles/digital.svg",
     imageAlt:
-      "Digital vector grid and algorithmic network illustration representing semantic search",
+      "Vector retrieval and grounded source citation network representing OnboardIQ department assistant",
     summary:
-      "A retrieval-augmented question-answering assistant grounded in institutional policy documents with traceable citations and automated evaluation.",
+      "An AI workspace built for new hires and incoming higher-ups to ask how a department ships code, what every role owns, and which KPIs leadership tracks — with live SQLite knowledge base updates and zero-hallucination refusals.",
     problem:
-      "Students and staff need direct, verifiable answers to campus policies without suffering hallucinations or manually hunting through dense PDF documents. Naive LLM prompts frequently invent rules or cite non-existent committees.",
+      "New engineers and incoming directors spend weeks tapping shoulders or digging through scattered docs to learn role ownership, deployment gates, incident SLAs, and budget authority — while ungrounded chatbots invent answers or leak unverified numbers.",
     process:
-      "Authored 5 synthetic policy documents (membership, event hosting, code of conduct, committee responsibilities, and directory). Designed a chunking pipeline splitting text into paragraph units with stable source IDs. Built a persistent SQLite-backed retrieval API (/api/rag/*) using normalized TF-IDF cosine vectors, server-enforced admin import authorization, request rate limiting, chunk-level citations, a refusal guard for unsupported questions, and an optional Gemini/Groq generation adapter (defaulting to deterministic passage quoting when no external API key is set).",
+      "Authored a 5-document Product & AI Department Handbook (DOC-001 to DOC-005 covering mission/shipping, individual role responsibilities, 30-day onboarding, Sev-1 incident authority, and executive KPIs/SLAs). Built a Claude/ChatGPT-style AI workspace backed by Node 24's built-in node:sqlite (/api/rag/*) with paragraph chunking, normalized TF-IDF cosine retrieval, synonym + 50% query-coverage guardrails, clickable source reader drawer, and a live left-sidebar Knowledge DB updater supporting instant document upserts, edits, and resets.",
     outcome:
-      "Working Deliverable 2 application running at /rag with server-side SQLite persistence. Features an automated 5-question evaluation bench testing ground-truth recall, idempotent repeat-import verification, and an explicit 'insufficient evidence' fallback when questions fall outside the corpus (5/5 benchmark pass rate).",
+      "Live at blandbred.org/rag with persistent SQLite storage across container restarts, a 5/5 automated ground-truth evaluation benchmark (/api/rag/eval), instant live knowledge base indexing, and explicit insufficient_evidence refusals on confidential or unrecorded questions (e.g., individual salary bands).",
     reflection:
-      "How do chunk boundary overlaps affect context preservation, and what server-side safeguards prevent unauthorized document ingestion?",
+      "Why does passage-level vector retrieval outperform entity-graph traversal on self-contained department playbooks, and how do coverage thresholds stop false-positive answers?",
     repoUrl: "https://github.com/LukasPresti/IS373",
     demoUrl: "/rag",
     recordUrl:
@@ -78,23 +78,23 @@ export const projects: ProjectRecord[] = [
   },
   {
     slug: "collaborative-content-engine",
-    title: "Collaborative Content Engine",
-    discipline: "Platform Engineering / Team Delivery",
+    title: "BriefFlow — Editorial Review & Publishing Engine",
+    discipline: "Platform Engineering / Collaborative Team System",
     status:
-      "Deliverable 3 — In Progress (Infrastructure Built; Team Queue Planned)",
+      "Deliverable 3 — Group Project (Platform & CI/CD Infrastructure Live; Shared Queue Planned)",
     image: "/styles/neo.svg",
     imageAlt:
-      "Modular architectural composition representing distributed team systems",
+      "Modular delivery pipeline diagram representing BriefFlow collaborative publishing architecture",
     summary:
-      "Containerized hosting, automated CI checks, and reverse-proxy infrastructure supporting a planned multi-user editorial publishing workflow.",
+      "Shared team publishing architecture staging cited drafts before reviewer approval — backed by Lukas Presti's production Docker, GitHub Actions CI, and Traefik v3 HTTPS platform.",
     problem:
-      "Student publishing teams need a shared content workflow where contributing writers can stage drafts, while designated reviewers approve and publish verified briefings to production.",
+      "Collaborative engineering and editorial teams need a role-gated workflow where writers stage cited drafts (PENDING_REVIEW) while reviewers verify sources and gate production releases without downtime.",
     process:
-      "Collaborative architecture design with distinct student ownership. Lukas Presti's implemented contribution: multi-stage Docker containerization, GitHub Actions CI verification (.github/workflows/ci.yml), repeatable bundle deployment with image rollback, and Traefik HTTPS reverse proxy orchestration on blandbred.org (plus standalone FastAPI server-enforced accounts/roles foundation in my-app-studio).",
+      "Designed a 3-stage team architecture with clear ownership boundaries. Lukas Presti's implemented contribution (Platform & CI/CD Lead): multi-stage Node 24 Docker containerization, automated GitHub Actions quality and container smoke gates (.github/workflows/ci.yml), repeatable bundle deployment with image rollback tags, and Traefik v3 Let's Encrypt HTTPS orchestration on DigitalOcean (paired with server-enforced FastAPI RBAC in CloudStack Auth).",
     outcome:
-      "Infrastructure foundation live on DigitalOcean behind Traefik HTTPS with /api/health monitoring and automated lint/type/format/Playwright/container smoke checks in GitHub Actions. Shared multi-user editorial queue integration is planned in the separate team deliverable.",
+      "Production container platform live on blandbred.org with /api/health monitoring and automated Playwright + Axe accessibility verification in CI. Shared multi-user editorial queue integration is clearly labeled for the team repository.",
     reflection:
-      "Where is the clean boundary between client-side optimistic UI updates and server-enforced security invariants during simultaneous edits?",
+      "Where is the clean boundary between team-owned editorial state transitions and platform-enforced deployment and permission invariants?",
     repoUrl: "https://github.com/LukasPresti/IS373",
     demoUrl: "https://blandbred.org/api/health",
     recordUrl:

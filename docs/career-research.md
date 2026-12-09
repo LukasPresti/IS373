@@ -283,3 +283,9 @@ Give the peer reviewer the following three tasks without coaching or prompting:
   - `npm.cmd run build` -> Clean pass (all static and dynamic routes built).
 - **Next Bounded Task**: Run Lighthouse performance/accessibility verification on `https://blandbred.org/rag` and prepare final Demo Day walkthrough before **December 10, 2026**.
 
+### December 8, 2026 — Demo Day Portfolio UI/UX Overhaul
+- **Observation & Reason**: Watching in-class presentations highlighted that hiring managers scan a portfolio in ~15 seconds ("elevator pitch on a train"). Dense academic text buried the live software and collaborative group work.
+- **Changes Shipped**:
+  1. **3-Screen Full-Page Scrollytelling Homepage (`src/components/scrolly-home.tsx`)**: Deep Navy & Sky Blue dark engineering theme with an interactive cursor-reactive sky-blue dot backdrop (`src/components/interactive-dot-grid.tsx`). Scroll 1 shows the elevator pitch (`Try OnboardIQ AI →`, `GitHub ↗`, `LinkedIn ↗`, `Resume PDF`) + *"What I bring to an engineering team"*; Scroll 2 spotlights the Group Project (**`BriefFlow — Editorial Review & Publishing Engine`**) and Lukas's Platform & CI/CD ownership; Scroll 3 showcases three shipped systems (**`CloudStack Auth`**, **`EdgeCalc Service`** at `calc.blandbred.org`, and **`Zero-Downtime CI Gate`**).
+  2. **Minimal Floating Pill Navbar (`src/components/header.tsx`)**: Streamlined to `Portfolio`, `● OnboardIQ AI`, and an emphasized `Group Project` pill.
+  3. **Preserved Deliverables & Accessibility**: Kept `/work/individual-final`, `/work/portfolio-career-research`, `/work/rag-policy-assistant`, and `/work/collaborative-content-engine` aligned and passing WCAG 2.1 AA Playwright + Axe checks across `320 px`–`1440 px`.

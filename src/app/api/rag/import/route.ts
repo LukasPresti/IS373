@@ -1,58 +1,145 @@
 import type { NextRequest } from "next/server";
-import { policyCorpus, type PolicyDocument } from "@/content/rag-corpus";
+import { type PolicyDocument } from "@/content/rag-corpus";
 import {
+  deleteStoredDocument,
   importDocuments,
-  verifyAdminBearerToken,
+  listStoredCorpus,
+  resetToDefaultCorpus,
 } from "@/lib/rag-sqlite-store";
 
+const WINDOW_MS = 60_000;
+const MAX_WRITES_PER_WINDOW = 25;
+const writeWindows = new Map<string, { count: number; resetAt: number }>();
+
+function checkWriteRateLimit(clientKey: string): boolean {
+  const now = Date.now();
+  const existing = writeWindows.get(clientKey);
+  if (!existing || existing.resetAt <= now) {
+    writeWindows.set(clientKey, { count: 1, resetAt: now + WINDOW_MS });
+    return true;
+  }
+  if (existing.count >= MAX_WRITES_PER_WINDOW) return false;
+  existing.count += 1;
+  return true;
+}
+
 export async function POST(request: NextRequest) {
-  if (!verifyAdminBearerToken(request.headers.get("authorization"))) {
+  const forwarded = request.headers.get("x-forwarded-for");
+  const clientIp = forwarded?.split(",")[0]?.trim() || "local";
+
+  if (!checkWriteRateLimit(clientIp)) {
     return Response.json(
-      {
-        error:
-          "Forbidden: server-side admin token required to import or modify corpus documents.",
-      },
-      { status: 403 },
+      { error: "Too many database updates. Please wait a minute." },
+      { status: 429 },
     );
   }
 
-  let customDocs: PolicyDocument[] | undefined;
+  let parsed: {
+    action?: "upsert" | "reset" | "delete";
+    docId?: string;
+    documents?: Partial<PolicyDocument>[];
+  };
   try {
-    const raw = await request.text();
-    if (raw.trim().length > 0) {
-      const parsed = JSON.parse(raw) as { documents?: PolicyDocument[] };
-      if (Array.isArray(parsed.documents) && parsed.documents.length > 0) {
-        for (const doc of parsed.documents) {
-          if (
-            typeof doc.id !== "string" ||
-            typeof doc.title !== "string" ||
-            typeof doc.version !== "string" ||
-            typeof doc.content !== "string"
-          ) {
-            return Response.json(
-              {
-                error:
-                  "Each document requires id, title, version, and content.",
-              },
-              { status: 400 },
-            );
-          }
-        }
-        customDocs = parsed.documents.map((d) => ({
-          id: d.id,
-          title: d.title,
-          version: d.version,
-          date: d.date || new Date().toISOString().slice(0, 10),
-          author: d.author || "Campus Policy Authority",
-          sourceUrl: d.sourceUrl || `https://campus.edu/policies/${d.id}`,
-          content: d.content,
-        }));
-      }
-    }
+    parsed = (await request.json()) as {
+      action?: "upsert" | "reset" | "delete";
+      docId?: string;
+      documents?: Partial<PolicyDocument>[];
+    };
   } catch {
     return Response.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const summary = importDocuments(customDocs ?? policyCorpus);
-  return Response.json({ status: "ok", ...summary });
+  if (parsed.action === "reset") {
+    const summary = resetToDefaultCorpus();
+    return Response.json({
+      status: "ok",
+      action: "reset",
+      ...summary,
+      corpus: listStoredCorpus(),
+    });
+  }
+
+  if (parsed.action === "delete" && typeof parsed.docId === "string") {
+    const deleted = deleteStoredDocument(parsed.docId.trim());
+    return Response.json({
+      status: "ok",
+      action: "delete",
+      deleted,
+      corpus: listStoredCorpus(),
+    });
+  }
+
+  if (!Array.isArray(parsed.documents) || parsed.documents.length === 0) {
+    return Response.json(
+      { error: "Provide at least one document to add or update." },
+      { status: 400 },
+    );
+  }
+
+  const current = listStoredCorpus();
+  if (
+    current.documents.length >= 25 &&
+    !parsed.documents.every((d) =>
+      current.documents.some((existing) => existing.id === d.id),
+    )
+  ) {
+    return Response.json(
+      {
+        error:
+          "Knowledge base limit reached (25 docs). Edit an existing doc or reset defaults.",
+      },
+      { status: 400 },
+    );
+  }
+
+  const cleanDocs: PolicyDocument[] = [];
+  let nextNum = current.documents.length + 1;
+
+  for (const rawDoc of parsed.documents) {
+    const title = (rawDoc.title ?? "").trim().slice(0, 120);
+    const content = (rawDoc.content ?? "").trim().slice(0, 4000);
+    if (title.length < 3 || content.length < 15) {
+      return Response.json(
+        {
+          error:
+            "Title (3+ chars) and document content (15+ chars) are required.",
+        },
+        { status: 400 },
+      );
+    }
+
+    let id = (rawDoc.id ?? "").trim().toUpperCase();
+    if (!id) {
+      while (
+        current.documents.some(
+          (d) => d.id === `DOC-${String(nextNum).padStart(3, "0")}`,
+        )
+      ) {
+        nextNum += 1;
+      }
+      id = `DOC-${String(nextNum).padStart(3, "0")}`;
+      nextNum += 1;
+    }
+
+    cleanDocs.push({
+      id,
+      title,
+      version: (rawDoc.version ?? "v1.0").trim().slice(0, 16) || "v1.0",
+      date: new Date().toISOString().slice(0, 10),
+      author:
+        (rawDoc.author ?? "Department Contributor").trim().slice(0, 60) ||
+        "Department Contributor",
+      sourceUrl: rawDoc.sourceUrl || `https://handbook.internal/dept/${id}`,
+      content,
+    });
+  }
+
+  const summary = importDocuments(cleanDocs);
+  return Response.json({
+    status: "ok",
+    action: "upsert",
+    savedIds: cleanDocs.map((d) => d.id),
+    ...summary,
+    corpus: listStoredCorpus(),
+  });
 }
