@@ -69,7 +69,7 @@ test("invalid stored theme falls back and switching works without storage", asyn
   page,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("is373-theme", "not-a-theme"),
+    localStorage.setItem("is373-theme-v2", "not-a-theme"),
   );
   await page.goto("/studio");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "brutalist");
@@ -121,7 +121,7 @@ for (const theme of ["brutalist", "base", "swiss", "punk"]) {
     page,
   }) => {
     await page.addInitScript((selectedTheme) => {
-      localStorage.setItem("is373-theme", selectedTheme);
+      localStorage.setItem("is373-theme-v2", selectedTheme);
     }, theme);
     for (const width of [1440, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
