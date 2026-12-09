@@ -709,7 +709,7 @@ export function RAGInterface() {
                 style={{
                   fontSize: "0.7rem",
                   fontWeight: 800,
-                  color: "#10b981",
+                  color: "var(--primary)",
                 }}
               >
                 5/5 PASS

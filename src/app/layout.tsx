@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "Lukas Presti's engineering portfolio featuring OnboardIQ (department onboarding RAG AI), BriefFlow (collaborative content pipeline), and containerized cloud systems.",
 };
 
-const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(${JSON.stringify(themes.map((t) => t.id))}.includes(t))document.documentElement.dataset.theme=t}catch(e){}`;
+const themeScript = `try{var k=${JSON.stringify(themeStorageKey)},v=${JSON.stringify(themes.map((t) => t.id))},d=${JSON.stringify(defaultTheme)},s=function(){try{var t=localStorage.getItem(k);document.documentElement.dataset.theme=v.includes(t)?t:d}catch(e){}};s();window.addEventListener("storage",s)}catch(e){}`;
 
 export default function RootLayout({
   children,

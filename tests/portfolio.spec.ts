@@ -58,10 +58,10 @@ test("themes persist through navigation, reload, and synchronize across tabs", a
   const second = await context.newPage();
   await second.goto("/studio");
   await expect(second.locator("html")).toHaveAttribute("data-theme", "swiss");
-  await second.getByRole("button", { name: /Punk DIY/ }).click();
+  await second.getByRole("button", { name: /Punk Dark paper/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "punk");
   await page.goto("/studio");
-  await page.getByRole("button", { name: /Base Neutral/ }).click();
+  await page.getByRole("button", { name: /Base A quiet/ }).click();
   await expect(second.locator("html")).toHaveAttribute("data-theme", "base");
 });
 
