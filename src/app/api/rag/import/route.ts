@@ -37,12 +37,14 @@ export async function POST(request: NextRequest) {
   let parsed: {
     action?: "upsert" | "reset" | "delete";
     docId?: string;
+    document?: Partial<PolicyDocument>;
     documents?: Partial<PolicyDocument>[];
   };
   try {
     parsed = (await request.json()) as {
       action?: "upsert" | "reset" | "delete";
       docId?: string;
+      document?: Partial<PolicyDocument>;
       documents?: Partial<PolicyDocument>[];
     };
   } catch {
@@ -69,7 +71,13 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  if (!Array.isArray(parsed.documents) || parsed.documents.length === 0) {
+  const incomingDocs = Array.isArray(parsed.documents)
+    ? parsed.documents
+    : parsed.document && typeof parsed.document === "object"
+      ? [parsed.document]
+      : [];
+
+  if (incomingDocs.length === 0) {
     return Response.json(
       { error: "Provide at least one document to add or update." },
       { status: 400 },
@@ -79,7 +87,7 @@ export async function POST(request: NextRequest) {
   const current = listStoredCorpus();
   if (
     current.documents.length >= 25 &&
-    !parsed.documents.every((d) =>
+    !incomingDocs.every((d) =>
       current.documents.some((existing) => existing.id === d.id),
     )
   ) {
@@ -95,7 +103,7 @@ export async function POST(request: NextRequest) {
   const cleanDocs: PolicyDocument[] = [];
   let nextNum = current.documents.length + 1;
 
-  for (const rawDoc of parsed.documents) {
+  for (const rawDoc of incomingDocs) {
     const title = (rawDoc.title ?? "").trim().slice(0, 120);
     const content = (rawDoc.content ?? "").trim().slice(0, 4000);
     if (title.length < 3 || content.length < 15) {

@@ -194,13 +194,15 @@ test("OnboardIQ SQLite RAG API passes 5-query benchmark, answers department role
   const upsertRes = await request.post("/api/rag/import", {
     data: {
       action: "upsert",
-      document: {
-        id: "DOC-006",
-        title: "Friday Team Lunch Guide",
-        author: "Operations Lead",
-        content:
-          "Every Friday at 12:30 PM Eastern, the department gathers at Ironbound Cafe on Central Avenue for team lunch.",
-      },
+      documents: [
+        {
+          id: "DOC-006",
+          title: "Friday Team Lunch Guide",
+          author: "Operations Lead",
+          content:
+            "Every Friday at 12:30 PM Eastern, the department gathers at Ironbound Cafe on Central Avenue for team lunch.",
+        },
+      ],
     },
   });
   expect(upsertRes.status()).toBe(200);
