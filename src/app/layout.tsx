@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/header";
+import { HomeAtmosphere } from "@/components/home-atmosphere";
 import { InteractiveDotGrid } from "@/components/interactive-dot-grid";
 import { defaultTheme, themes, themeStorageKey } from "@/lib/themes";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <HomeAtmosphere />
         <InteractiveDotGrid />
         <a className="skip-link" href="#main">
           Skip to content

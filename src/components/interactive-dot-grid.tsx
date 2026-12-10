@@ -12,18 +12,32 @@ export function InteractiveDotGrid() {
 
     let targetX = -9999;
     let targetY = -9999;
+    let lastDrawnX = -9999;
+    let lastDrawnY = -9999;
 
     const updateMask = () => {
       rafRef.current = null;
+      if (targetX === lastDrawnX && targetY === lastDrawnY) return;
+      lastDrawnX = targetX;
+      lastDrawnY = targetY;
+
+      if (targetX < -1000) {
+        el.style.opacity = "0";
+        return;
+      }
+
       const mask = `radial-gradient(230px circle at ${targetX}px ${targetY}px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.55) 42%, transparent 100%)`;
       el.style.webkitMaskImage = mask;
       el.style.maskImage = mask;
-      el.style.opacity = targetX < -1000 ? "0" : "1";
+      el.style.opacity = "1";
     };
 
     const handleMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+      const rx = Math.round(e.clientX);
+      const ry = Math.round(e.clientY);
+      if (rx === targetX && ry === targetY) return;
+      targetX = rx;
+      targetY = ry;
       if (rafRef.current === null) {
         rafRef.current = window.requestAnimationFrame(updateMask);
       }

@@ -1154,6 +1154,7 @@ body {
   z-index: 0;
   pointer-events: none;
   contain: strict;
+  transform: translateZ(0);
 }
 
 .tp-dot-layer-base {
@@ -1179,10 +1180,6 @@ body {
   );
   background-size: 24px 24px;
   transition: opacity 0.2s ease;
-  will-change:
-    mask-image,
-    -webkit-mask-image,
-    opacity;
 }
 
 .tp-navbar {
@@ -2521,7 +2518,6 @@ html {
   width: 100%;
   height: 100%;
   transition: transform 0.76s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
   backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
 }
@@ -2544,6 +2540,7 @@ html {
 
   /* Pure GPU-composited transform + opacity only (locked 60/120fps, zero blur repaints) */
   .deck-slide .tp-bento-hero,
+  .deck-slide .eo-hero-grid,
   .deck-slide .deck-slide-inner {
     opacity: 0;
     transform: translate3d(0, 56px, 0) scale3d(0.935, 0.935, 1);
@@ -2551,10 +2548,10 @@ html {
     transition:
       opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
       transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.06s !important;
-    will-change: opacity, transform;
   }
 
   .deck-slide[data-visible="true"] .tp-bento-hero,
+  .deck-slide[data-visible="true"] .eo-hero-grid,
   .deck-slide[data-visible="true"] .deck-slide-inner {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
@@ -2570,7 +2567,6 @@ html {
     transition:
       opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
       transform 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.16s !important;
-    will-change: opacity, transform;
   }
 
   .deck-slide .tp-mini-strip > article:nth-child(3) {
@@ -2580,7 +2576,6 @@ html {
     transition:
       opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
       transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.25s !important;
-    will-change: opacity, transform;
   }
 
   .deck-slide[data-visible="true"] .tp-side-stack,
@@ -2746,6 +2741,634 @@ html {
     padding-block: 16px 24px;
   }
   .deck-inline-footer {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Atmospheric EOSAI-Inspired Scrollytelling Homepage
+   ========================================================================== */
+html:has(.eo-deck),
+body:has(.eo-deck) {
+  background: #131822;
+  color: #f1f5f9;
+  overflow-x: hidden;
+}
+
+body:has(.eo-deck) .site-shell {
+  position: relative;
+  z-index: 10;
+}
+
+body:has(.eo-deck) .tp-dot-backdrop {
+  z-index: 1;
+  opacity: 0.22;
+}
+
+.eo-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  background: #131822;
+  pointer-events: none;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.eo-backdrop-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.eo-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      95deg,
+      rgba(14, 19, 27, 0.92) 0%,
+      rgba(14, 19, 27, 0.72) 44%,
+      rgba(14, 19, 27, 0.22) 78%,
+      rgba(14, 19, 27, 0.42) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(14, 19, 27, 0.55) 0%,
+      rgba(14, 19, 27, 0) 24%,
+      rgba(14, 19, 27, 0.45) 100%
+    );
+}
+
+/* Minimal Transparent Editorial Navbar (Home) */
+.eo-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 6px 14px;
+  margin-bottom: 4px;
+  color: #f8fafc;
+}
+
+.eo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.eo-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(226, 199, 153, 0.65);
+  color: #e2c799;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.eo-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.eo-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px 10px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(241, 245, 249, 0.74);
+  transition: color 0.16s ease;
+  white-space: nowrap;
+}
+
+.eo-nav-link:hover,
+.eo-nav-link[data-active="true"] {
+  color: #ffffff;
+}
+
+.eo-nav-link[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e2c799;
+  transform: translateX(-50%);
+}
+
+/* Deck Overrides & Open Editorial Hero Grid */
+.eo-deck {
+  height: calc(100vh - 88px);
+}
+
+.eo-slide {
+  min-height: calc(100vh - 88px);
+  justify-content: space-between;
+  padding-top: 28px;
+  padding-bottom: 18px;
+}
+
+.eo-hero-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.eo-editorial-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 580px;
+}
+
+.eo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.84);
+  margin-bottom: 18px;
+}
+
+.eo-headline {
+  font-size: clamp(2.6rem, 5.1vw, 4.35rem);
+  font-weight: 350;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: #f8fafc;
+}
+
+.eo-headline-md {
+  font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+}
+
+.eo-headline-sm {
+  font-size: clamp(1.85rem, 3.2vw, 2.7rem);
+}
+
+.eo-headline-accent {
+  color: #e2c799;
+  font-weight: 400;
+}
+
+.eo-rule {
+  width: 34px;
+  height: 1.5px;
+  background: rgba(248, 250, 252, 0.45);
+  margin: 24px 0 20px;
+}
+
+.eo-copy {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: rgba(226, 232, 240, 0.86);
+  max-width: 46ch;
+}
+
+.eo-copy strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.eo-cta-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.eo-circle-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  transition: color 0.18s ease;
+}
+
+.eo-circle-cta:hover {
+  color: #e2c799;
+}
+
+.eo-circle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(248, 250, 252, 0.45);
+  font-size: 1rem;
+  font-weight: 400;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.eo-circle-cta:hover .eo-circle-icon {
+  transform: translateX(3px);
+  border-color: #e2c799;
+  background: rgba(226, 199, 153, 0.14);
+}
+
+.eo-circle-cta-sm .eo-circle-icon {
+  width: 34px;
+  height: 34px;
+  font-size: 0.9rem;
+}
+
+.eo-ghost-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.eo-ghost-link {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.74);
+  transition: color 0.16s ease;
+}
+
+.eo-ghost-link:hover {
+  color: #e2c799;
+}
+
+/* Frosted Dark Architectural Panels (High Contrast on All Themes) */
+.eo-right-panel {
+  align-self: center;
+  margin-bottom: 0;
+}
+
+.eo-glass-card,
+.eo-glass-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(22, 29, 41, 0.89) 0%,
+    rgba(13, 18, 27, 0.84) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 22px 24px;
+  color: #f1f5f9;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 52px -18px rgba(0, 0, 0, 0.72);
+}
+
+.eo-glass-head h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+  margin-bottom: 14px;
+}
+
+.eo-bring-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.eo-bring-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.eo-bring-row strong {
+  display: block;
+  font-size: 0.85rem;
+  color: #ffffff;
+}
+
+.eo-bring-row p {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.eo-bring-index {
+  font-family: var(--mono-font);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e2c799;
+  padding-top: 2px;
+}
+
+.eo-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.eo-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: var(--mono-font);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  width: fit-content;
+}
+
+.eo-tag-gold {
+  background: rgba(226, 199, 153, 0.14);
+  border-color: rgba(226, 199, 153, 0.45);
+  color: #e2c799;
+}
+
+/* BriefFlow Glass Pipeline Panel */
+.eo-glass-panel {
+  padding: 0;
+  overflow: hidden;
+  border-color: rgba(226, 199, 153, 0.35);
+}
+
+.eo-panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.eo-panel-url {
+  font-family: var(--mono-font);
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.eo-panel-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e2c799;
+}
+
+.eo-pipe-list {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eo-pipe-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.eo-pipe-step strong {
+  font-size: 0.86rem;
+  color: #f8fafc;
+}
+
+.eo-pipe-step p {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.eo-pipe-step code {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2c799;
+}
+
+.eo-pipe-owned {
+  border-color: rgba(226, 199, 153, 0.55);
+  background: rgba(226, 199, 153, 0.08);
+}
+
+.eo-pipe-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.eo-pipe-num-gold {
+  background: #e2c799;
+  color: #131822;
+}
+
+/* Slide 3 Project Grid */
+.eo-projects-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.eo-project-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.eo-project-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(226, 199, 153, 0.5);
+}
+
+.eo-project-card h3 {
+  font-size: 1.24rem;
+  color: #f8fafc;
+  margin-top: 10px;
+}
+
+.eo-project-card p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+  margin-top: 8px;
+}
+
+/* Signature Bottom-Left Vertical Scroll Indicator */
+.eo-scroll-cue {
+  align-self: flex-start;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.eo-scroll-cue:hover {
+  color: #e2c799;
+}
+
+.eo-scroll-text {
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.eo-scroll-stem {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: rgba(248, 250, 252, 0.35);
+  margin-left: 4px;
+}
+
+.eo-scroll-dot {
+  position: absolute;
+  bottom: -2px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #e2c799;
+  box-shadow: 0 0 8px rgba(226, 199, 153, 0.9);
+}
+
+/* Right Dots & Footer Overrides for EOSAI Deck */
+.eo-dots .deck-dot {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.eo-dots .deck-dot-btn[data-active="true"] .deck-dot {
+  background: #e2c799;
+}
+
+.eo-dots .deck-dot-label {
+  background: rgba(14, 19, 27, 0.88);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+}
+
+.eo-dots .deck-dot-btn[data-active="true"] .deck-dot-label {
+  color: #e2c799;
+  border-color: rgba(226, 199, 153, 0.6);
+}
+
+.eo-footer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+}
+
+.eo-inline-footer {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(226, 232, 240, 0.78);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 960px) {
+  .eo-backdrop-art {
+    inset: 0;
+    transform: none !important;
+  }
+  .eo-deck {
+    height: auto;
+  }
+  .eo-slide {
+    min-height: auto;
+  }
+  .eo-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .eo-right-panel {
+    align-self: stretch;
+  }
+  .eo-navbar {
+    flex-wrap: wrap;
+    padding-top: 10px;
+    gap: 10px;
+  }
+  .eo-nav-links {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .eo-nav-link {
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+  }
+  .eo-scroll-cue,
+  .eo-inline-footer {
     display: none;
   }
 }

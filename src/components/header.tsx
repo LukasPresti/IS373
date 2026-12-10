@@ -1,70 +1,114 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const navItems = [
+  { href: "/", label: "Portfolio", slideIndex: 0 },
+  { href: "/rag", label: "OnboardIQ AI", live: true },
+  { href: "/#group-work", label: "Group Project", slideIndex: 1 },
+];
+
 export function Header() {
   const path = usePathname();
+  const isHome = path === "/";
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const rafRef = useRef<number | null>(null);
 
-  const navItems = [
-    { href: "/", label: "Portfolio", live: false, accent: false },
-    { href: "/rag", label: "OnboardIQ AI", live: true, accent: false },
-    {
-      href: "/#group-work",
-      label: "Group Project",
-      live: false,
-      accent: true,
-    },
-  ];
+  useEffect(() => {
+    if (!isHome) return;
+
+    const onSlideChange = (e: Event) => {
+      const idx = (e as CustomEvent<number>).detail;
+      if (typeof idx !== "number") return;
+
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        navItems.forEach((item, i) => {
+          const el = linkRefs.current[i];
+          if (!el || typeof item.slideIndex !== "number") return;
+          const active =
+            idx === item.slideIndex || (item.slideIndex === 0 && idx === 2);
+          el.setAttribute("data-active", active ? "true" : "false");
+          if (active) {
+            el.setAttribute("aria-current", "page");
+          } else {
+            el.removeAttribute("aria-current");
+          }
+        });
+      });
+    };
+
+    window.addEventListener("deck-slide-change", onSlideChange);
+    return () => {
+      window.removeEventListener("deck-slide-change", onSlideChange);
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, [isHome]);
 
   return (
-    <header className="tp-navbar">
-      <Link className="tp-brand" href="/" aria-label="Lukas Presti home">
-        <span className="tp-monogram" aria-hidden="true">
+    <header className={isHome ? "eo-navbar" : "tp-navbar"}>
+      <Link
+        className={isHome ? "eo-brand" : "tp-brand"}
+        href="/"
+        aria-label="Lukas Presti home"
+        onClick={(e) => {
+          if (isHome) {
+            e.preventDefault();
+            window.dispatchEvent(new CustomEvent("deck-jump", { detail: 0 }));
+          }
+        }}
+      >
+        <span
+          className={isHome ? "eo-brand-mark" : "tp-monogram"}
+          aria-hidden="true"
+        >
           LP
         </span>
         <span>Lukas Presti</span>
       </Link>
 
-      <nav className="tp-nav-links" aria-label="Main navigation">
-        {navItems.map((item) => {
-          const isCurrent =
-            item.href === "/"
-              ? path === "/"
-              : !item.href.includes("#") &&
-                (path === item.href || path.startsWith(item.href + "/"));
+      <nav
+        className={isHome ? "eo-nav-links" : "tp-nav-links"}
+        aria-label="Main navigation"
+      >
+        {navItems.map((item, idx) => {
+          const isCurrent = isHome
+            ? item.slideIndex === 0
+            : !item.href.includes("#") &&
+              (path === item.href || path.startsWith(item.href + "/"));
+
           return (
             <Link
               key={item.href}
+              ref={(el) => {
+                linkRefs.current[idx] = el;
+              }}
               href={item.href}
-              className="tp-nav-link"
+              className={isHome ? "eo-nav-link" : "tp-nav-link"}
+              data-active={isCurrent ? "true" : "false"}
               aria-current={isCurrent ? "page" : undefined}
               onClick={(e) => {
-                if (path === "/" && item.href === "/#group-work") {
+                if (isHome && item.href === "/#group-work") {
                   e.preventDefault();
                   window.dispatchEvent(
                     new CustomEvent("deck-jump", { detail: 1 }),
                   );
-                } else if (path === "/" && item.href === "/") {
+                } else if (isHome && item.href === "/") {
                   e.preventDefault();
                   window.dispatchEvent(
                     new CustomEvent("deck-jump", { detail: 0 }),
                   );
                 }
               }}
-              style={
-                item.accent
-                  ? {
-                      background: "var(--secondary)",
-                      color: "var(--primary)",
-                      border: "1px solid var(--border)",
-                      fontWeight: 800,
-                    }
-                  : undefined
-              }
             >
               {item.live && <span className="tp-live-dot" aria-hidden="true" />}
-              {item.label}
+              <span>{item.label}</span>
             </Link>
           );
         })}
