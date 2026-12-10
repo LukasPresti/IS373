@@ -13,6 +13,7 @@ export function ScrollyHome() {
   const activeSlideRef = useRef(0);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const groupLinkRef = useRef<HTMLAnchorElement | null>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const dotBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const wheelLockRef = useRef(false);
@@ -186,6 +187,13 @@ export function ScrollyHome() {
     };
 
     syncHash();
+    if (
+      groupLinkRef.current &&
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1")
+    ) {
+      groupLinkRef.current.href = "http://localhost:8000";
+    }
     viewport.addEventListener("wheel", handleWheel, { passive: false });
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("hashchange", syncHash);
@@ -405,18 +413,30 @@ export function ScrollyHome() {
               </p>
 
               <div className="eo-cta-cluster">
-                <Link
-                  href="/work/collaborative-content-engine"
+                <a
+                  ref={groupLinkRef}
+                  href={
+                    process.env.NEXT_PUBLIC_GROUP_APP_URL ||
+                    "https://blandbred.org/group/"
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="eo-circle-cta"
                 >
                   <span className="eo-circle-icon" aria-hidden="true">
                     →
                   </span>
-                  <span>VIEW GROUP CASE STUDY</span>
-                </Link>
+                  <span>OPEN GROUP PROJECT</span>
+                </a>
                 <div className="eo-ghost-links">
+                  <Link
+                    href="/work/collaborative-content-engine"
+                    className="eo-ghost-link"
+                  >
+                    CASE STUDY →
+                  </Link>
                   <a
-                    href="https://github.com/LukasPresti/IS373"
+                    href="https://github.com/TairiJ/IS-373-Group-Project"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="eo-ghost-link"

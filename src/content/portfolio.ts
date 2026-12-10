@@ -95,8 +95,8 @@ export const projects: ProjectRecord[] = [
       "Production container platform live on blandbred.org with /api/health monitoring and automated Playwright + Axe accessibility verification in CI. Shared multi-user editorial queue integration is clearly labeled for the team repository.",
     reflection:
       "Where is the clean boundary between team-owned editorial state transitions and platform-enforced deployment and permission invariants?",
-    repoUrl: "https://github.com/LukasPresti/IS373",
-    demoUrl: "https://blandbred.org/api/health",
+    repoUrl: "https://github.com/TairiJ/IS-373-Group-Project",
+    demoUrl: "https://blandbred.org/group/",
     recordUrl:
       "https://github.com/LukasPresti/IS373/blob/main/docs/group-system-research.md",
   },

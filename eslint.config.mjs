@@ -15,6 +15,7 @@ export default defineConfig([
     "my-app-studio/**",
     "project 2/**",
     "project-2/**",
+    "project3/**",
     "scripts/**",
   ]),
 ]);
