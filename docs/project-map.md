@@ -20,7 +20,7 @@ This is the portfolio and RAG app development phase of IS373. The working app is
 | `src/components/rag-interface.tsx` | Claude/ChatGPT-style `OnboardIQ 2.4` AI platform workspace (New Hire / Higher-Up chips, left-sidebar live SQLite Knowledge DB updater, clickable source reader drawer, and 5-query eval modal) |
 | `src/app/rag/page.tsx` | Dedicated dynamic route for Deliverable 2 (`OnboardIQ`) |
 | `src/components/scrolly-home.tsx` | 3-screen full-page GPU-composited scrollytelling deck (Scroll 1: Elevator Pitch + What I Bring; Scroll 2: `BriefFlow` Group Project; Scroll 3: 3 Shipped Engineering Projects) |
-| `src/components/home-atmosphere.tsx` | Full-bleed architectural monolith background (`public/images/hero-monolith.jpg`) rendered at root level with `useRef`+`rAF` GPU parallax |
+| `src/components/home-atmosphere.tsx` | Full-bleed WebGL water-ripple + drifting-fog shader backdrop (`public/images/hero-monolith.jpeg`) with `IntersectionObserver` pause and `prefers-reduced-motion` guard |
 | `src/components/interactive-dot-grid.tsx` | Cursor-reactive radial sky-blue dot-matrix background backdrop |
 | `src/app/page.tsx` | Homepage entry rendering `ScrollyHome` |
 | `src/app/about/page.tsx` | About presentation and contact routes (GitHub, LinkedIn) |
@@ -34,7 +34,7 @@ This is the portfolio and RAG app development phase of IS373. The working app is
 | `src/components/ui/button.tsx` | Owned shadcn-compatible button |
 | `src/app/learn/` and `src/content/` | Existing lessons and educational records |
 | `src/app/studio/page.tsx` | Theme previews and customization instructions |
-| `public/styles/` & `public/images/` | Original SVG teaching illustrations and generated hero monolith artwork (`hero-monolith.jpg`) |
+| `public/styles/` & `public/images/` | Original SVG teaching illustrations and generated hero monolith artwork (`hero-monolith.jpeg`) |
 | `Dockerfile` and Compose files | Development and production environments |
 | `tests/portfolio.spec.ts` | Browser checks, including themes, routes, and accessibility |
 | `docs/career-research.md` | Deliverable 1: Career research and portfolio design decisions |
